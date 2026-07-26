@@ -1,0 +1,70 @@
+/* ============================================================
+   CSS Custom Properties — 听障沟通与办事支持平台
+   温暖治愈系配色
+   ============================================================ */
+
+:root {
+  /* === Color System === */
+  --color-primary: #F98C53;          /* 暖橙色：主按钮、高亮、活跃状态 */
+  --color-primary-hover: #e87a42;    /* 主按钮 hover */
+  --color-primary-light: #e87a42;    /* 兼容旧变量名 */
+  --color-primary-dark: #d46935;     /* 更深色变体 */
+  --color-primary-soft: #FFF0E8;     /* 浅橙背景/次要区域 */
+  --color-secondary: #D2E0AA;        /* 薄荷绿：标签、成功提示、辅助背景 */
+  --color-secondary-hover: #bccf8e;
+  --color-secondary-dark: #bccf8e;   /* 兼容旧变量名 */
+  --color-accent: #ABD7FB;           /* 天空蓝：次要卡片、图标背景、装饰 */
+  --color-bg-warm: #FCCEB4;          /* 蜜桃色：Hero渐变、装饰卡片、悬停态 */
+  --color-success: #5B9A5A;
+  --color-success-light: #E8F5E8;
+  --color-danger: #D46868;
+  --color-danger-light: #FDEAEA;
+
+  --color-text: #2D2D2D;             /* 深灰：标题、正文 */
+  --color-text-secondary: #6B6B6B;   /* 中灰：描述文字 */
+  --color-text-inverse: #FFFFFF;     /* 深色背景上的文字 */
+
+  --color-bg: #F9F2EF;               /* 米白色：页面全局底色 */
+  --color-bg-alt: #FFFFFF;           /* 纯白色：内容卡片 */
+  --color-surface-muted: #F5EDE9;    /* 次级表面 */
+  --color-border: rgba(249, 140, 83, 0.15); /* 柔和橙色边框 */
+  --color-border-strong: rgba(249, 140, 83, 0.3);
+  --color-overlay: rgba(0, 0, 0, 0.4);
+
+  /* === Gradients === */
+  --color-gradient-start: #FCCEB4;   /* 蜜桃色 */
+  --color-gradient-end: #F9F2EF;     /* 米白色 */
+  --color-nav-bg: rgba(255, 255, 255, 0.92);
+
+  /* === Typography === */
+  --font-size-base: 18px;
+  --line-height-base: 1.6;
+  --font-family: "Inter", system-ui, -apple-system, "Segoe UI",
+    "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+
+  /* === Spacing === */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+
+  /* === Border Radius === */
+  --radius-sm: 12px;                 /* 标签/徽章/输入框 */
+  --radius-md: 16px;                 /* 按钮 */
+  --radius-lg: 20px;                 /* 卡片 */
+  --radius-xl: 20px;                 /* 大卡片（手机） */
+  --radius-2xl: 24px;                /* 大卡片（桌面） */
+  --radius-full: 32px;               /* 导航胶囊 */
+
+  /* === Shadows (warm-toned) === */
+  --shadow-sm: 0 2px 8px rgba(249, 140, 83, 0.06);
+  --shadow-md: 0 4px 20px rgba(45, 45, 45, 0.06);
+  --shadow-lg: 0 8px 32px rgba(249, 140, 83, 0.08);
+  --shadow-btn: 0 4px 16px rgba(249, 140, 83, 0.15);
+
+  /* === Transitions === */
+  --transition-fast: 150ms ease;
+  --transition-normal: 250ms ease;
+}
