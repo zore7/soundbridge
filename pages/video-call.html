@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>视频通话 — 听障沟通与办事支持平台</title>
+  <meta name="description" content="视频通话实时字幕，面对面翻页闪卡快速表达 — 让沟通无障碍。">
+  <link rel="stylesheet" href="../css/variables.css">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/video-call.css">
+</head>
+<body class="vc-page">
+  <a href="#subtitle-capsule" class="sr-only skip-link">跳转到字幕区域</a>
+
+  <main id="main-content">
+
+    <!-- ============================================================
+    Tab 1: 视频通话（纯黑全屏 + 悬浮字幕 + 极简控制栏）
+    ============================================================ -->
+    <section id="tab-call" class="vc-tab-panel is-active" role="tabpanel" aria-labelledby="tab-btn-call">
+      <div class="vc-video-bg">
+        <div class="vc-video-placeholder" aria-hidden="true">📹</div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+    Tab 2: 面对面 — 翻页闪卡（左侧分类 + 右侧翻页卡片）
+    ============================================================ -->
+    <section id="tab-face" class="vc-tab-panel" role="tabpanel" aria-labelledby="tab-btn-face">
+      <div class="vc-face-panel">
+        <!-- 左侧分类边栏 -->
+        <nav class="vc-face-sidebar" id="face-sidebar" role="tablist" aria-label="短语分类">
+          <!-- JS 动态渲染：系统分类 + 分隔线 + ⭐ 我的收藏 + ＋添加按钮 -->
+        </nav>
+
+        <!-- 右侧翻页闪卡区 -->
+        <div class="vc-face-main">
+          <!-- 顶部工具栏 -->
+          <div class="vc-face-toolbar">
+            <input
+              type="search"
+              class="vc-face-search"
+              id="face-search"
+              placeholder="🔍 搜索常用语..."
+              aria-label="搜索常用语"
+              autocomplete="off"
+            >
+            <span class="vc-face-count" id="face-count" aria-live="polite">共 0 张卡片</span>
+          </div>
+
+          <!-- 全部卡片列表（按分类分组展开） -->
+          <div class="vc-face-card-list" id="face-card-list" aria-label="全部卡片列表"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+    悬浮字幕胶囊（仅通话 Tab 可见，中下区域）
+    ============================================================ -->
+    <div class="vc-subtitle-capsule" id="subtitle-capsule" aria-live="polite" aria-atomic="true">
+      🎤 等待语音输入...
+    </div>
+
+    <!-- ============================================================
+    底部控制栏（仅通话 Tab 可见）
+    ============================================================ -->
+    <div class="vc-control-bar" id="control-bar">
+      <button
+        class="vc-ctrl-btn"
+        id="btn-mic"
+        aria-label="开始聆听"
+        title="麦克风"
+        type="button"
+      >🎙️</button>
+      <button
+        class="vc-ctrl-btn"
+        id="btn-speaker"
+        aria-label="语音播报开关"
+        title="扬声器"
+        type="button"
+      >🔊</button>
+    </div>
+
+    <!-- ============================================================
+    底部 Tab 导航（始终可见）
+    ============================================================ -->
+    <nav class="vc-tab-bar" role="tablist" aria-label="主要功能">
+      <button
+        class="vc-tab-btn is-active"
+        id="tab-btn-call"
+        role="tab"
+        aria-selected="true"
+        aria-controls="tab-call"
+        data-tab="call"
+        type="button"
+      >📹 通话</button>
+      <button
+        class="vc-tab-btn"
+        id="tab-btn-face"
+        role="tab"
+        aria-selected="false"
+        aria-controls="tab-face"
+        data-tab="face"
+        type="button"
+      >🤝 面对面</button>
+    </nav>
+
+    <!-- ============================================================
+    自定义短语添加弹窗
+    ============================================================ -->
+    <div class="vc-dialog-overlay is-hidden" id="custom-dialog" role="dialog" aria-modal="true" aria-label="添加自定义短语">
+      <div class="vc-dialog-card">
+        <h3 class="vc-dialog-title">添加自定义短语</h3>
+        <textarea
+          class="vc-dialog-input"
+          id="custom-input"
+          rows="3"
+          placeholder="输入你想说的话..."
+          maxlength="200"
+        ></textarea>
+        <div class="vc-dialog-actions">
+          <button class="vc-dialog-btn is-cancel" id="custom-cancel" type="button">取消</button>
+          <button class="vc-dialog-btn is-confirm" id="custom-save" type="button" disabled>保存</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="../js/phrases.js" defer></script>
+  <script src="../js/speech-recognition.js" defer></script>
+  <script src="../js/video-call.js" defer></script>
+</body>
+</html>

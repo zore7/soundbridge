@@ -332,7 +332,7 @@ function closeDialog(returnFocus) {
    ============================================================ */
 function increaseFontSize() {
   var current = getSetting("fontSize", 18);
-  var sizes = [16, 18, 20, 22, 24];
+  var sizes = [16, 18];
   var idx = sizes.indexOf(current);
   if (idx < sizes.length - 1) {
     setFontSize(sizes[idx + 1]);
@@ -342,7 +342,7 @@ function increaseFontSize() {
 
 function decreaseFontSize() {
   var current = getSetting("fontSize", 18);
-  var sizes = [16, 18, 20, 22, 24];
+  var sizes = [16, 18];
   var idx = sizes.indexOf(current);
   if (idx > 0) {
     setFontSize(sizes[idx - 1]);
@@ -363,12 +363,32 @@ function updateQuickFontLabel() {
 }
 
 /* ============================================================
+   8. Entrance Animations (Intersection Observer)
+   ============================================================ */
+function initEntranceAnimations() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  var observer = new IntersectionObserver(function(entries) {
+    entries.forEach(function(entry) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('animate-in');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+
+  document.querySelectorAll('.card, .feature-card, .placeholder-section, .quick-settings')
+    .forEach(function(el) { observer.observe(el); });
+}
+
+/* ============================================================
    9. Initialize Everything on DOM Ready
    ============================================================ */
 function initApp() {
   initNavToggle();
   initActiveNav();
   updateQuickFontLabel();
+  initEntranceAnimations();
 }
 
 if (document.readyState === "loading") {

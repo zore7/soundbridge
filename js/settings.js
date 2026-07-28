@@ -40,7 +40,7 @@ function setSetting(key, value) {
  * @param {number|string} size — 16, 18, 20, 22, or 24
  */
 function setFontSize(size) {
-  const validSizes = [16, 18, 20, 22, 24];
+  const validSizes = [16, 18];
   const numSize = Number(size);
   if (!validSizes.includes(numSize)) return;
   setSetting("fontSize", numSize);
@@ -52,7 +52,7 @@ function setFontSize(size) {
  * @param {number} height — 1.4, 1.6, 1.8, or 2.0
  */
 function setLineHeight(height) {
-  const validHeights = [1.4, 1.6, 1.8, 2.0];
+  const validHeights = [1.4, 1.6, 1.8];
   const numHeight = Number(height);
   if (!validHeights.includes(numHeight)) return;
   setSetting("lineHeight", numHeight);

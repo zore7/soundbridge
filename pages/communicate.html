@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>我需要沟通帮助 — 听障沟通与办事支持平台</title>
   <meta name="description" content="面对面交流、电话沟通、视频通话 — 选择适合你的沟通方式，快速表达需求。">
   <link rel="stylesheet" href="../css/variables.css">
@@ -37,11 +37,38 @@
       <h1 class="page-title">我需要沟通帮助</h1>
       <p class="page-subtitle">面对面交流、电话沟通、视频通话 — 选择适合你的沟通方式。</p>
 
-      <!-- Phase 2 将填充内容 -->
-      <div class="placeholder-section">
-        <div class="placeholder-icon" aria-hidden="true">💬</div>
-        <h2>即将上线</h2>
-        <p>沟通帮助功能正在开发中。此页面将提供文字转语音、常用表达快速选择、沟通偏好卡展示等功能。</p>
+      <!-- 沟通方式选择 -->
+      <div class="card-grid">
+        <!-- 视频通话（主推功能） -->
+        <a href="video-call.html" class="feature-card">
+          <span class="card-icon-circle icon-warm" aria-hidden="true">📹</span>
+          <span class="card-title">视频通话 + 实时字幕</span>
+          <span class="card-desc">全屏视频通话界面，语音识别实时字幕，TTS 语音播报，纯净沉浸式体验。</span>
+          <span class="card-arrow">立即体验 →</span>
+        </a>
+
+        <!-- 面对面交流（翻页闪卡） -->
+        <a href="video-call.html#face" class="feature-card">
+          <span class="card-icon-circle icon-mint" aria-hidden="true">🤝</span>
+          <span class="card-title">面对面交流 · 翻页闪卡</span>
+          <span class="card-desc">220 张常用短语翻页浏览，支持自定义收藏，点击即可语音朗读。</span>
+          <span class="card-arrow">立即体验 →</span>
+        </a>
+
+        <!-- 电话沟通 -->
+        <div class="feature-card" onclick="showBanner('电话沟通功能即将上线，敬请期待！', 'info')" tabindex="0" role="button" aria-label="电话沟通，即将上线" onkeydown="if(event.key==='Enter')this.click()">
+          <span class="card-icon-circle icon-sky" aria-hidden="true">📞</span>
+          <span class="card-title">电话沟通</span>
+          <span class="card-desc">文字转语音拨打电话，让对方听到你想说的话。</span>
+          <span class="card-arrow">即将上线</span>
+        </div>
+      </div>
+
+      <!-- 快捷入口 -->
+      <div style="text-align: center; margin-top: var(--space-xl);">
+        <a href="settings.html" class="btn btn-secondary">
+          📋 我的沟通偏好设置
+        </a>
       </div>
     </div>
   </main>
