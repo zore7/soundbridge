@@ -32,6 +32,12 @@ var SpeechRec = (function () {
   var _errorCb = null;        /* onError 回调 */
   var _stateCb = null;        /* onState 回调 */
 
+  /* 构造函数：iOS Safari 需 webkit 前缀 */
+  var _SpeechRecCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!_SpeechRecCtor) {
+    console.warn('[语音识别] 当前浏览器不支持 SpeechRecognition API（桌面端请使用 Chrome 或 Edge，移动端请使用 Safari 或 Chrome）');
+  }
+
   /* ============================================================
      Internal Helpers
      ============================================================ */
@@ -54,7 +60,7 @@ var SpeechRec = (function () {
   }
 
   function _isSupported() {
-    return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+    return !!_SpeechRecCtor;
   }
 
   /* ============================================================
@@ -64,6 +70,13 @@ var SpeechRec = (function () {
     if (!_isSupported()) {
       _fireError('unsupported', '⚠️ 你的浏览器不支持语音识别');
       _fireState('error', '⚠️ 你的浏览器不支持语音识别');
+      return;
+    }
+
+    /* HTTPS 检测：移动端强制要求 HTTPS（localhost 除外） */
+    if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+      _fireError('https-required', '⚠️ 请使用 HTTPS 访问以启用语音识别');
+      _fireState('error', '⚠️ 请使用 HTTPS 访问以启用语音识别');
       return;
     }
 
@@ -80,8 +93,7 @@ var SpeechRec = (function () {
       _instance = null;
     }
 
-    var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    var rec = new SpeechRecognition();
+    var rec = new _SpeechRecCtor();
     rec.lang = 'zh-CN';
     rec.interimResults = true;
     rec.continuous = true;

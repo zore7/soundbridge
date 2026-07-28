@@ -146,6 +146,18 @@ function updateSubtitleCapsule(text) {
    5. TTS (Web Speech API)
    ============================================================ */
 
+/* iOS Safari 异步加载 voices 的缓存 */
+var _ttsVoices = null;
+var _ttsVoicesReady = false;
+
+function _preloadVoices() {
+  if (!window.speechSynthesis) return;
+  _ttsVoices = window.speechSynthesis.getVoices();
+  if (_ttsVoices && _ttsVoices.length > 0) {
+    _ttsVoicesReady = true;
+  }
+}
+
 function speakText(text) {
   /* 仅面对面 Tab 允许 TTS，防止在通话 Tab 干扰语音识别 */
   if (vcState.activeTab !== 'face') return;
@@ -160,8 +172,8 @@ function speakText(text) {
   utterance.pitch = 1.0;
   utterance.volume = 1.0;
 
-  /* 优先选择中文语音 */
-  var voices = window.speechSynthesis.getVoices();
+  /* 优先选择中文语音（使用缓存或实时获取） */
+  var voices = _ttsVoicesReady ? _ttsVoices : window.speechSynthesis.getVoices();
   var zhVoice = null;
   for (var i = 0; i < voices.length; i++) {
     if (voices[i].lang.indexOf('zh-CN') === 0) {
@@ -179,7 +191,12 @@ function speakText(text) {
   }
   if (zhVoice) utterance.voice = zhVoice;
 
-  window.speechSynthesis.speak(utterance);
+  /* iOS Safari：voices 可能尚未加载，speak() 在用户手势同步调用时仍能工作 */
+  try {
+    window.speechSynthesis.speak(utterance);
+  } catch (e) {
+    console.warn('[TTS] speak() 失败:', e);
+  }
 }
 
 function toggleSpeaker() {
@@ -488,6 +505,15 @@ function initVideoCall() {
   refreshFaceCards();
   updateOnlineStatus();
   bindEvents();
+
+  /* iOS Safari：预加载 TTS voices（异步加载，voiceschanged 事件触发后缓存） */
+  if (window.speechSynthesis) {
+    _preloadVoices();
+    window.speechSynthesis.addEventListener('voiceschanged', function () {
+      _preloadVoices();
+      console.log('[TTS] voices 已就绪，共 ' + (_ttsVoices ? _ttsVoices.length : 0) + ' 个');
+    });
+  }
 
   /* Hash 路由：video-call.html#face → 默认打开面对面 Tab */
   if (window.location.hash === '#face') {
