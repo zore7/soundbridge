@@ -6,6 +6,7 @@
   <title>声桥 — 听障沟通与办事支持</title>
   <meta name="description" content="语音转文字、常用短语、办事准备和沟通偏好卡。不用注册，数据只留在你的浏览器。">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="css/variables.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -47,7 +48,7 @@
         <h1 class="hero-title">听不清，也能说清楚。</h1>
         <p class="hero-sub">对方说话变成文字，想说的话点一下就能读出来。去医院、办事、上班、上课，都有现成的准备和表达。</p>
         <div class="hero-actions">
-          <a href="pages/video-call.html" class="btn btn-primary btn-lg">开始沟通</a>
+          <a href="pages/video-call.html" class="btn btn-primary btn-lg">开始对话</a>
           <a href="pages/settings.html" class="btn btn-secondary btn-lg">调整字号和行距</a>
         </div>
         <p class="hero-note">不用注册。设置和自定义短语只保存在你这台设备的浏览器里。</p>
@@ -62,7 +63,7 @@
             <span class="index-num" aria-hidden="true">01</span>
             <span>
               <span class="index-title">沟通</span>
-              <span class="index-desc" style="display:block">语音字幕、面对面短语、自己的常用话。选一种适合当下场合的方式。</span>
+              <span class="index-desc">语音字幕、面对面短语、自己的常用话。选一种适合当下场合的方式。</span>
             </span>
             <span class="index-arrow" aria-hidden="true">→</span>
           </a>
@@ -71,7 +72,7 @@
             <span class="index-num" aria-hidden="true">02</span>
             <span>
               <span class="index-title">办事</span>
-              <span class="index-desc" style="display:block">就医、政务、就业、学习。出门前先看清单，现场直接点句子。</span>
+              <span class="index-desc">就医、政务、就业、学习。出门前先看清单，现场直接点句子。</span>
             </span>
             <span class="index-arrow" aria-hidden="true">→</span>
           </a>
@@ -80,7 +81,7 @@
             <span class="index-num" aria-hidden="true">03</span>
             <span>
               <span class="index-title">支持与权益</span>
-              <span class="index-desc" style="display:block">去哪里问、怎么核实政策。只给官方渠道，不编电话号码。</span>
+              <span class="index-desc">去哪里问、怎么核实政策。只给官方渠道，不编电话号码。</span>
             </span>
             <span class="index-arrow" aria-hidden="true">→</span>
           </a>
@@ -89,7 +90,7 @@
             <span class="index-num" aria-hidden="true">04</span>
             <span>
               <span class="index-title">给身边人</span>
-              <span class="index-desc" style="display:block">家人、同事、店员、护士可以怎么配合。可以直接转给对方看。</span>
+              <span class="index-desc">家人、同事、店员、护士可以怎么配合。可以直接转给对方看。</span>
             </span>
             <span class="index-arrow" aria-hidden="true">→</span>
           </a>
@@ -120,5 +121,22 @@
 
   <script src="js/settings.js" defer></script>
   <script src="js/app.js" defer></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').then(function (reg) {
+          reg.addEventListener('updatefound', function () {
+            var worker = reg.installing;
+            if (!worker) return;
+            worker.addEventListener('statechange', function () {
+              if (worker.state === 'installed' && navigator.serviceWorker.controller && typeof showBanner === 'function') {
+                showBanner('有新版本，刷新页面即可更新', 'info', 6000);
+              }
+            });
+          });
+        }).catch(function () {});
+      });
+    }
+  </script>
 </body>
 </html>
