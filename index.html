@@ -3,23 +3,36 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>听障沟通与办事支持平台</title>
-  <meta name="description" content="快速表达沟通需求，准备重要事务，找到可信支持。无需注册，数据仅保存在本地。">
+  <title>声桥 — 听障沟通与办事支持</title>
+  <meta name="description" content="语音转文字、常用短语、办事准备和沟通偏好卡。不用注册，数据只留在你的浏览器。">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/variables.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <a href="#main-content" class="sr-only skip-link">跳转到主要内容</a>
+
   <header class="site-header">
-    <div class="container">
-      <div class="site-title"><a href="index.html">听障沟通与办事支持平台</a></div>
-      <button class="nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="打开导航菜单" type="button"><span class="nav-icon" aria-hidden="true"></span></button>
+    <div class="container header-inner">
+      <a class="site-title" href="index.html" aria-label="声桥 首页">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <rect width="32" height="32" rx="8" fill="#0E5A52"/>
+          <path d="M9 20.5c0-4 3.2-6.5 7-6.5s7 2.5 7 6.5" fill="none" stroke="#FAF8F4" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="16" cy="21" r="1.8" fill="#FAF8F4"/>
+        </svg>
+        <span>声桥</span>
+        <span class="brand-tag">听障沟通与办事支持</span>
+      </a>
+
+      <button class="nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="打开导航菜单" type="button">
+        <span class="nav-icon" aria-hidden="true"></span>
+      </button>
+
       <nav class="site-nav" id="main-nav" aria-label="主导航">
         <ul>
           <li><a href="index.html">首页</a></li>
-          <li><a href="pages/communicate.html">沟通帮助</a></li>
-          <li><a href="pages/tasks.html">办事指南</a></li>
+          <li><a href="pages/communicate.html">沟通</a></li>
+          <li><a href="pages/tasks.html">办事</a></li>
           <li><a href="pages/support.html">支持与权益</a></li>
           <li><a href="pages/for-others.html">给身边人</a></li>
           <li><a href="pages/settings.html">我的</a></li>
@@ -27,60 +40,84 @@
       </nav>
     </div>
   </header>
-  <main id="main-content" class="site-main" style="padding:0" tabindex="-1">
-    <div class="hero-wrapper">
-      <div class="hero-card">
-        <div class="hero-content">
-          <h1 class="hero-title">听障沟通与办事支持平台</h1>
-          <p class="hero-subtitle">快速表达沟通需求，准备重要事务，找到可信支持。</p>
-          <p class="hero-privacy">无需注册 · 数据仅保存在本地浏览器</p>
-          <div class="hero-actions">
-            <a href="pages/video-call.html" class="btn btn-primary btn-lg">立即快速沟通</a>
-            <a href="pages/settings.html" class="btn btn-outline-primary btn-lg">调整显示设置</a>
-          </div>
+
+  <main id="main-content" class="site-main" tabindex="-1">
+    <section class="hero">
+      <div class="container">
+        <h1 class="hero-title">听不清，也能说清楚。</h1>
+        <p class="hero-sub">对方说话变成文字，想说的话点一下就能读出来。去医院、办事、上班、上课，都有现成的准备和表达。</p>
+        <div class="hero-actions">
+          <a href="pages/video-call.html" class="btn btn-primary btn-lg">开始沟通</a>
+          <a href="pages/settings.html" class="btn btn-secondary btn-lg">调整字号和行距</a>
         </div>
-        <div class="hero-body">
-          <h2 class="section-title">选择你需要的支持</h2>
-          <div class="card-grid">
-            <a href="pages/communicate.html" class="feature-card">
-              <span class="card-icon-circle icon-warm" aria-hidden="true">💬</span>
-              <span class="card-title">我需要沟通帮助</span>
-              <span class="card-desc">实时语音字幕、常用短语和文字朗读，选择适合你的沟通方式。</span>
-              <span class="card-arrow">进入</span>
-            </a>
-            <a href="pages/tasks.html" class="feature-card">
-              <span class="card-icon-circle icon-mint" aria-hidden="true">📋</span>
-              <span class="card-title">我需要办事</span>
-              <span class="card-desc">就医、政务、就业、学习：提前准备材料、流程和常用表达。</span>
-              <span class="card-arrow">进入</span>
-            </a>
-            <a href="pages/support.html" class="feature-card">
-              <span class="card-icon-circle icon-sky" aria-hidden="true">📍</span>
-              <span class="card-title">支持与权益</span>
-              <span class="card-desc">了解可信查询渠道、求助准备和权益信息的官方核实方式。</span>
-              <span class="card-arrow">进入</span>
-            </a>
-            <a href="pages/for-others.html" class="feature-card">
-              <span class="card-icon-circle icon-peach" aria-hidden="true">👥</span>
-              <span class="card-title">给家人、同事和服务人员</span>
-              <span class="card-desc">用清楚、尊重的方式与听障人士沟通，提供有效支持。</span>
-              <span class="card-arrow">进入</span>
-            </a>
-          </div>
+        <p class="hero-note">不用注册。设置和自定义短语只保存在你这台设备的浏览器里。</p>
+      </div>
+    </section>
+
+    <section class="home-modules">
+      <div class="container">
+        <h2 class="sr-only">你可以做的事</h2>
+        <div class="index-list">
+          <a class="index-row" href="pages/communicate.html">
+            <span class="index-num" aria-hidden="true">01</span>
+            <span>
+              <span class="index-title">沟通</span>
+              <span class="index-desc" style="display:block">语音字幕、面对面短语、自己的常用话。选一种适合当下场合的方式。</span>
+            </span>
+            <span class="index-arrow" aria-hidden="true">→</span>
+          </a>
+
+          <a class="index-row" href="pages/tasks.html">
+            <span class="index-num" aria-hidden="true">02</span>
+            <span>
+              <span class="index-title">办事</span>
+              <span class="index-desc" style="display:block">就医、政务、就业、学习。出门前先看清单，现场直接点句子。</span>
+            </span>
+            <span class="index-arrow" aria-hidden="true">→</span>
+          </a>
+
+          <a class="index-row" href="pages/support.html">
+            <span class="index-num" aria-hidden="true">03</span>
+            <span>
+              <span class="index-title">支持与权益</span>
+              <span class="index-desc" style="display:block">去哪里问、怎么核实政策。只给官方渠道，不编电话号码。</span>
+            </span>
+            <span class="index-arrow" aria-hidden="true">→</span>
+          </a>
+
+          <a class="index-row" href="pages/for-others.html">
+            <span class="index-num" aria-hidden="true">04</span>
+            <span>
+              <span class="index-title">给身边人</span>
+              <span class="index-desc" style="display:block">家人、同事、店员、护士可以怎么配合。可以直接转给对方看。</span>
+            </span>
+            <span class="index-arrow" aria-hidden="true">→</span>
+          </a>
         </div>
       </div>
-      <div class="quick-settings" aria-label="快捷字体设置">
-        <div class="quick-settings-inner">
-          <span class="quick-settings-label">字体大小：</span>
-          <button class="btn btn-secondary btn-sm" id="font-decrease" onclick="decreaseFontSize()" aria-label="缩小字体" type="button">A-</button>
-          <button class="btn btn-secondary btn-sm" id="font-increase" onclick="increaseFontSize()" aria-label="放大字体" type="button">A+</button>
-          <span id="quick-font-label" aria-live="polite" style="margin:0 8px;font-size:.89rem">18px</span>
-          <a href="pages/settings.html" style="font-size:.89rem">更多设置</a>
-        </div>
+    </section>
+
+    <section class="quick-settings" aria-label="快捷字号设置">
+      <div class="container quick-settings-inner">
+        <span class="quick-label">字号</span>
+        <button class="btn btn-secondary btn-sm" id="font-decrease" onclick="decreaseFontSize()" aria-label="缩小字体" type="button">A−</button>
+        <button class="btn btn-secondary btn-sm" id="font-increase" onclick="increaseFontSize()" aria-label="放大字体" type="button">A+</button>
+        <span class="quick-value" id="quick-font-label" aria-live="polite">18px</span>
+        <a class="quick-more" href="pages/settings.html">更多设置</a>
       </div>
-    </div>
+    </section>
   </main>
-  <footer class="site-footer"><div class="container"><p>不收集个人信息，数据仅保存在浏览器本地。</p><p>界面与内容持续完善中</p></div></footer>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>不收集个人信息，数据只保存在你的浏览器。</p>
+      <ul class="footer-links">
+        <li><a href="pages/settings.html">显示设置</a></li>
+        <li><a href="https://github.com/zore7/soundbridge/issues" target="_blank" rel="noopener noreferrer">提建议</a></li>
+      </ul>
+    </div>
+  </footer>
+
   <script src="js/settings.js" defer></script>
   <script src="js/app.js" defer></script>
 </body>
