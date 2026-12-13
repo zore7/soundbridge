@@ -365,6 +365,7 @@ button.index-row {
 }
 
 .index-desc {
+  display: block;
   margin-top: var(--space-sm);
   max-width: 56ch;
   color: var(--ink-2);
@@ -414,12 +415,56 @@ button.index-row {
 .check-list li::before {
   content: "";
   position: absolute;
-  left: 2px;
-  top: 0.55em;
-  width: 11px;
-  height: 11px;
-  border: 1.5px solid var(--accent);
-  border-radius: 2px;
+  left: 3px;
+  top: 0.62em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ink-3);
+}
+
+/* A list you can tick is a different control: no fake squares, real checkboxes. */
+.check-list.is-checkable li { padding-left: 0; margin: 0; }
+.check-list.is-checkable li::before { display: none; }
+.check-list.is-checkable .checkbox-label { border-bottom: 1px solid var(--line); }
+.check-list.is-checkable li:last-child .checkbox-label { border-bottom: 0; }
+.check-progress {
+  margin-left: var(--space-md);
+  font-size: 0.82rem;
+  font-weight: 400;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 本趟记录 ---------- */
+.trip-grid {
+  display: grid;
+  gap: var(--space-lg);
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  max-width: 760px;
+}
+.trip-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  font-size: 0.88rem;
+  color: var(--ink-2);
+}
+.trip-field input {
+  min-height: var(--tap-min);
+  padding: 0 var(--space-lg);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font: inherit;
+  font-size: 1rem;
+  color: var(--ink);
+}
+.trip-field input::placeholder { color: var(--ink-3); }
+.trip-field input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
 }
 
 .step-list {
@@ -590,6 +635,14 @@ legend { padding: 0; }
   cursor: pointer;
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
+.radio-label span small {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
 .radio-label:hover span { border-color: var(--ink-3); }
 .radio-label input:checked + span {
   border-color: var(--ink);
@@ -741,6 +794,7 @@ legend { padding: 0; }
 .dialog-title { font-size: 1.2rem; margin-bottom: var(--space-lg); }
 .dialog-body { color: var(--ink-2); }
 .dialog-body p + p { margin-top: var(--space-md); }
+.dialog-note { margin-top: var(--space-md); font-size: 0.92rem; color: var(--ink-3); }
 .dialog-actions {
   display: flex;
   flex-wrap: wrap;
@@ -764,6 +818,10 @@ legend { padding: 0; }
   box-shadow: var(--shadow-md);
   animation: rise var(--duration-base) var(--ease);
 }
+
+/* ---------- Banner states: colour + shape + text, never colour alone ---------- */
+.banner-success { border-left: 3px solid var(--accent); }
+.banner-error { border-left: 3px solid var(--danger); }
 
 /* ---------- Motion ---------- */
 @keyframes fade-in {

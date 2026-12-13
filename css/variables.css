@@ -20,7 +20,7 @@
   /* Ink on paper: one neutral family plus a single calm accent. */
   --ink: #16191C;
   --ink-2: #3F474C;
-  --ink-3: #6E767B;
+  --ink-3: #5F676C;
   --paper: #FAF8F4;
   --surface: #FFFFFF;
   --surface-sunk: #F3F0E9;
@@ -66,6 +66,7 @@
   --font-family-heading: var(--font-family-body);
   --font-family: var(--font-family-body);
 
+  --tap-min: 48px;
   --space-2xs: 2px;
   --space-xs: 4px;
   --space-sm: 8px;
