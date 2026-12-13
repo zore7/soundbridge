@@ -1,12 +1,4 @@
-/* Self-hosted fonts: no CDN or external requests. */
-@font-face {
-  font-family: 'Outfit';
-  font-style: normal;
-  font-weight: 700 800;
-  font-display: swap;
-  src: url('../fonts/outfit-latin.woff2') format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
+/* Self-hosted Latin fonts; Chinese text uses the system stack. No CDN, no external requests. */
 @font-face {
   font-family: 'Plus Jakarta Sans';
   font-style: normal;
@@ -25,78 +17,94 @@
 }
 
 :root {
-  /* AA-safe action colors on white; pale colors remain decorative only. */
-  --color-primary: #7C3AED;
-  --color-primary-hover: #6D28D9;
-  --color-primary-light: #A78BFA;
-  --color-primary-dark: #5B21B6;
-  --color-primary-soft: #F5F0FF;
-  --color-secondary: #34D399;
-  --color-secondary-hover: #047857;
-  --color-secondary-dark: #047857;
-  --color-accent: #F472B6;
-  --color-accent-dark: #BE185D;
-  --color-amber-dark: #B45309;
-  --color-bg-warm: #FDE4F0;
-  --color-success: #047857;
-  --color-success-light: #ECFDF5;
-  --color-danger: #B91C1C;
-  --color-danger-light: #FEF2F2;
-  --color-text: #1E293B;
-  --color-text-secondary: #64748B;
+  /* Ink on paper: one neutral family plus a single calm accent. */
+  --ink: #16191C;
+  --ink-2: #3F474C;
+  --ink-3: #6E767B;
+  --paper: #FAF8F4;
+  --surface: #FFFFFF;
+  --surface-sunk: #F3F0E9;
+  --line: #E6E1D7;
+  --line-strong: #CFC8BA;
+
+  --accent: #0E5A52;
+  --accent-deep: #0A463F;
+  --accent-wash: #ECF3F1;
+
+  --danger: #A2221B;
+  --danger-wash: #FBEEEC;
+
+  --color-primary: var(--accent);
+  --color-primary-hover: var(--accent-deep);
+  --color-primary-dark: var(--accent-deep);
+  --color-primary-soft: var(--accent-wash);
+  --color-secondary: var(--accent);
+  --color-secondary-hover: var(--accent-deep);
+  --color-secondary-dark: var(--accent-deep);
+  --color-accent: var(--accent);
+  --color-accent-dark: var(--accent-deep);
+  --color-amber-dark: #8A5A00;
+  --color-bg-warm: var(--surface-sunk);
+  --color-success: var(--accent);
+  --color-success-light: var(--accent-wash);
+  --color-danger: var(--danger);
+  --color-danger-light: var(--danger-wash);
+  --color-text: var(--ink);
+  --color-text-secondary: var(--ink-2);
   --color-text-inverse: #FFFFFF;
-  --color-bg: #FFFDF5;
-  --color-bg-alt: #FFFFFF;
-  --color-surface-muted: #F8F6F1;
-  --color-border: rgba(124, 58, 237, 0.22);
-  --color-border-strong: rgba(124, 58, 237, 0.4);
-  --color-overlay: rgba(0, 0, 0, 0.55);
-  --color-gradient-start: #EDE9FE;
-  --color-gradient-end: #FFFDF5;
-  --color-nav-bg: #FFFFFF;
+  --color-bg: var(--paper);
+  --color-bg-alt: var(--surface);
+  --color-surface-muted: var(--surface-sunk);
+  --color-border: var(--line);
+  --color-border-strong: var(--line-strong);
+  --color-overlay: rgba(20, 24, 27, 0.45);
+  --color-nav-bg: var(--paper);
+
   --font-size-base: 18px;
   --line-height-base: 1.6;
-  --font-family-heading: "Outfit", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
-  --font-family-body: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --font-family-body: "Plus Jakarta Sans", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-family-heading: var(--font-family-body);
   --font-family: var(--font-family-body);
+
+  --space-2xs: 2px;
   --space-xs: 4px;
   --space-sm: 8px;
-  --space-md: 16px;
-  --space-lg: 24px;
-  --space-xl: 32px;
-  --space-2xl: 48px;
-  --radius-sm: 12px;
-  --radius-md: 16px;
-  --radius-lg: 20px;
-  --radius-xl: 20px;
-  --radius-2xl: 24px;
-  --radius-full: 32px;
-  --shadow-hard-sm: 2px 2px 0 rgba(30, 41, 59, 0.15);
-  --shadow-hard-md: 4px 4px 0 rgba(30, 41, 59, 0.18);
-  --shadow-hard-lg: 6px 6px 0 rgba(30, 41, 59, 0.20);
-  --shadow-hard-xl: 8px 8px 0 rgba(30, 41, 59, 0.22);
-  --shadow-btn: 4px 4px 0 #1E293B;
-  --shadow-btn-hover: 6px 6px 0 #1E293B;
-  --shadow-btn-active: 2px 2px 0 #1E293B;
-  --shadow-card-hover: 6px 6px 0 rgba(30, 41, 59, 0.22);
-  --shadow-mobile: 2px 2px 0 rgba(30, 41, 59, 0.15);
-  --border-card: 2px solid rgba(30, 41, 59, 0.12);
-  --border-input: 2px solid rgba(30, 41, 59, 0.15);
-  --transition-fast: 150ms ease;
-  --transition-normal: 250ms ease;
-  --transition-elastic: 200ms cubic-bezier(0.34, 1.56, 0.64, 1);
-  --transition-bounce: 250ms cubic-bezier(0.34, 1.56, 0.64, 1);
-  --dot-pattern: radial-gradient(circle, rgba(124, 58, 237, 0.06) 1px, transparent 1px);
-  --dot-pattern-size: 22px 22px;
-}
+  --space-md: 12px;
+  --space-lg: 16px;
+  --space-xl: 24px;
+  --space-2xl: 32px;
+  --space-3xl: 48px;
+  --space-4xl: 64px;
 
-@media (max-width: 767px) {
-  :root {
-    --shadow-hard-md: var(--shadow-mobile);
-    --shadow-hard-lg: var(--shadow-mobile);
-    --shadow-hard-xl: var(--shadow-mobile);
-    --shadow-btn: 2px 2px 0 #1E293B;
-    --shadow-btn-hover: 2px 2px 0 #1E293B;
-    --shadow-card-hover: 2px 2px 0 rgba(30, 41, 59, 0.18);
-  }
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --radius-full: 999px;
+
+  --shadow-sm: 0 1px 2px rgba(22, 25, 28, 0.06);
+  --shadow-md: 0 8px 24px rgba(22, 25, 28, 0.08);
+  --shadow-lg: 0 24px 48px rgba(22, 25, 28, 0.16);
+  --shadow-hard-sm: var(--shadow-sm);
+  --shadow-hard-md: var(--shadow-sm);
+  --shadow-hard-lg: var(--shadow-md);
+  --shadow-hard-xl: var(--shadow-md);
+  --shadow-btn: none;
+  --shadow-btn-hover: none;
+  --shadow-btn-active: none;
+  --shadow-card-hover: none;
+  --shadow-mobile: var(--shadow-sm);
+  --border-card: 1px solid var(--line);
+  --border-input: 1px solid var(--line-strong);
+
+  /* One easing family, three durations. */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-slow: 240ms;
+  --transition-fast: var(--duration-fast) var(--ease);
+  --transition-normal: var(--duration-base) var(--ease);
+  --transition-elastic: var(--duration-base) var(--ease);
+  --transition-bounce: var(--duration-base) var(--ease);
 }
