@@ -50,23 +50,147 @@ var GUIDE_CONTENT = {
   }
 };
 
+function loadLocal(key, fallback) {
+  try {
+    var raw = localStorage.getItem(key);
+    if (raw === null) return fallback;
+    var value = JSON.parse(raw);
+    return value === null || value === undefined ? fallback : value;
+  } catch (e) { return fallback; }
+}
+function saveLocal(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; }
+}
+function checklistKey(key) { return 'hearingAid_checklist_' + key; }
+function tripKey(key) { return 'hearingAid_trip_' + key; }
+
+/* Progress line: "3/4 已准备" next to the section heading. */
+function updateProgress(key) {
+  var el = document.getElementById('prepare-progress');
+  if (!el) return;
+  var saved = loadLocal(checklistKey(key), {});
+  var boxes = document.querySelectorAll('#guide-prepare input[type="checkbox"]');
+  var done = 0;
+  boxes.forEach(function (box) { if (saved[box.dataset.item] === true) done++; });
+  el.textContent = done + '/' + boxes.length + ' 已准备';
+}
+
+function renderChecklist(key, items) {
+  var list = document.getElementById('guide-prepare');
+  if (!list) return;
+  list.classList.add('is-checkable');
+  var saved = loadLocal(checklistKey(key), {});
+  items.forEach(function (text, index) {
+    var li = document.createElement('li');
+    var label = document.createElement('label');
+    label.className = 'checkbox-label';
+    var box = document.createElement('input');
+    box.type = 'checkbox';
+    box.dataset.item = 'p' + index;
+    box.checked = saved['p' + index] === true;
+    box.addEventListener('change', function () {
+      var current = loadLocal(checklistKey(key), {});
+      current['p' + index] = box.checked;
+      saveLocal(checklistKey(key), current);
+      updateProgress(key);
+    });
+    var span = document.createElement('span');
+    span.textContent = text;
+    label.appendChild(box);
+    label.appendChild(span);
+    li.appendChild(label);
+    list.appendChild(li);
+  });
+  var title = document.querySelector('#guide-prepare') ? document.querySelector('.section-title') : null;
+  var progress = document.createElement('span');
+  progress.className = 'check-progress';
+  progress.id = 'prepare-progress';
+  if (title && !document.getElementById('prepare-progress')) title.appendChild(progress);
+  updateProgress(key);
+}
+
+var TRIP_FIELDS = [
+  ['window', '窗口号', '例如 3 号窗口'],
+  ['number', '受理编号', '例如 20261214-007'],
+  ['missing', '还缺什么材料', '例如 身份证复印件'],
+  ['next', '下一步', '例如 等短信通知']
+];
+
+function renderTripRecord(key) {
+  var root = document.querySelector('[data-guide-content]');
+  var phrasesSection = document.getElementById('guide-phrases');
+  if (!root || !phrasesSection) return;
+  var section = document.createElement('section');
+  section.className = 'section';
+  section.id = 'trip-record';
+  section.innerHTML = '<h2 class="section-title">本趟要记的</h2>' +
+    '<p class="section-intro">窗口号、受理编号、缺什么材料、下一步。填了就存在本机，复制出来可以直接发给别人。</p>' +
+    '<div class="trip-grid" id="trip-grid"></div>' +
+    '<div class="inline-actions no-print"><button class="btn btn-secondary" id="trip-copy" type="button">复制这四项</button>' +
+    '<button class="btn btn-ghost" id="trip-clear" type="button">清空</button></div>';
+  root.insertBefore(section, phrasesSection.closest('.section'));
+
+  var saved = loadLocal(tripKey(key), {});
+  var grid = document.getElementById('trip-grid');
+  TRIP_FIELDS.forEach(function (field) {
+    var wrap = document.createElement('label');
+    wrap.className = 'trip-field';
+    var label = document.createElement('span');
+    label.textContent = field[1];
+    var input = document.createElement('input');
+    input.type = 'text';
+    input.id = 'trip-' + field[0];
+    input.setAttribute('data-trip', field[0]);
+    input.placeholder = field[2];
+    input.value = saved[field[0]] || '';
+    input.addEventListener('input', function () {
+      var current = loadLocal(tripKey(key), {});
+      current[field[0]] = input.value;
+      saveLocal(tripKey(key), current);
+    });
+    wrap.appendChild(label);
+    wrap.appendChild(input);
+    grid.appendChild(wrap);
+  });
+
+  document.getElementById('trip-copy').addEventListener('click', function () {
+    var data = loadLocal(tripKey(key), {});
+    var lines = TRIP_FIELDS.map(function (field) {
+      var value = (data[field[0]] || '').trim();
+      return value ? field[1] + '：' + value : '';
+    }).filter(Boolean);
+    if (!lines.length) { showBanner('还没有填写内容', 'info'); return; }
+    copyText(lines.join('\n'));
+  });
+  document.getElementById('trip-clear').addEventListener('click', function () {
+    saveLocal(tripKey(key), {});
+    TRIP_FIELDS.forEach(function (field) {
+      var input = document.getElementById('trip-' + field[0]);
+      if (input) input.value = '';
+    });
+    showBanner('本趟记录已清空', 'success');
+  });
+}
+
 function renderGuide(key) {
   var guide = GUIDE_CONTENT[key], root = document.querySelector('[data-guide-content]');
   if (!guide || !root) return;
   document.getElementById('guide-title').textContent = guide.title;
   document.getElementById('guide-subtitle').textContent = guide.subtitle;
   document.getElementById('guide-note').textContent = guide.note;
-  var prepare = document.getElementById('guide-prepare');
-  guide.prepare.forEach(function (text) { var li=document.createElement('li');li.textContent=text;prepare.appendChild(li); });
+
+  renderChecklist(key, guide.prepare);
+
   var steps = document.getElementById('guide-steps');
   guide.steps.forEach(function (item, index) {
     var li=document.createElement('li');li.className='step-item';
-    var number=document.createElement('span');number.className='step-number';number.textContent=index+1;number.setAttribute('aria-hidden','true');
+    var number=document.createElement('span');number.className='step-number';number.textContent=('0'+(index+1)).slice(-2);number.setAttribute('aria-hidden','true');
     var content=document.createElement('div');content.className='step-content';
     var title=document.createElement('h3');title.textContent=item[0];
     var desc=document.createElement('p');desc.textContent=item[1];
     content.appendChild(title);content.appendChild(desc);li.appendChild(number);li.appendChild(content);steps.appendChild(li);
   });
+
   var phrases = guide.phrases || (typeof PHRASES !== 'undefined' ? PHRASES.filter(function(p){return p.category===guide.category;}).slice(0,6).map(function(p){return p.text;}) : []);
   var phraseRoot=document.getElementById('guide-phrases');
   phrases.forEach(function(text){
@@ -74,4 +198,6 @@ function renderGuide(key) {
     btn.addEventListener('click',function(){if(window.speechSynthesis){window.speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=.85;window.speechSynthesis.speak(u);}});
     phraseRoot.appendChild(btn);
   });
+
+  renderTripRecord(key);
 }

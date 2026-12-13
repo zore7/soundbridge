@@ -5,7 +5,7 @@ var SpeechRec = (function () {
   var _resultCb = null, _errorCb = null, _stateCb = null;
   var _SpeechRecCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
 
-  function _fireResult(text) { if (typeof _resultCb === 'function') _resultCb(text); }
+  function _fireResult(text, isFinal) { if (typeof _resultCb === 'function') _resultCb(text, !!isFinal); }
   function _fireError(code, msg) { if (typeof _errorCb === 'function') _errorCb(code, msg); }
   function _fireState(state, msg) { if (typeof _stateCb === 'function') _stateCb(state, msg); }
   function _isSupported() { return !!_SpeechRecCtor; }
@@ -28,11 +28,19 @@ var SpeechRec = (function () {
     rec.lang = 'zh-CN'; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
     rec.onstart = function () { _fireState('listening', '正在聆听，请开始说话'); };
     rec.onresult = function (event) {
-      var text = '';
+      var interim = '';
       for (var i = event.resultIndex; i < event.results.length; i++) {
-        if (event.results[i] && event.results[i][0]) text += event.results[i][0].transcript;
+        var result = event.results[i];
+        if (!result || !result[0]) continue;
+        if (result.isFinal) {
+          var finalText = result[0].transcript.trim();
+          if (finalText) _fireResult(finalText, true);
+        } else {
+          interim += result[0].transcript;
+        }
       }
-      if (text) _fireResult(text);
+      var interimText = interim.trim();
+      if (interimText) _fireResult(interimText, false);
     };
     rec.onerror = function (event) {
       var messages = {

@@ -100,6 +100,13 @@ function isFavorited(id, type) {
   } catch (e) { return false; }
 }
 
+function getFavorites(type) {
+  try {
+    var favorites = JSON.parse(localStorage.getItem("hearingAid_favorites")) || {};
+    var values = favorites[type || "default"];
+    return Array.isArray(values) ? values : [];
+  } catch (e) { return []; }
+}
 function updateFavButton(btn, favorited) {
   if (!btn) return;
   btn.classList.toggle("is-favorited", favorited);
@@ -191,21 +198,38 @@ function updateQuickFontLabel() {
   if (increase) increase.disabled = current >= sizes[sizes.length - 1];
 }
 
-function initEntranceAnimations() {
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
-  var observer = new IntersectionObserver(function (entries) {
-    entries.forEach(function (entry) {
-      if (entry.isIntersecting) { entry.target.classList.add("animate-in"); observer.unobserve(entry.target); }
+function initCopyText() {
+  document.querySelectorAll("[data-copy-text]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      copyText(btn.getAttribute("data-copy-text") || "");
     });
-  }, { threshold: 0.1, rootMargin: "0px 0px -30px 0px" });
-  document.querySelectorAll(".card, .feature-card, .quick-settings").forEach(function (el) { observer.observe(el); });
+  });
 }
 
+function initCopyPage() {
+  document.querySelectorAll("[data-copy-page]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var main = document.querySelector("main");
+      var title = btn.getAttribute("data-copy-page") || document.title;
+      var lines = [title];
+      if (main) {
+        main.querySelectorAll("h2, h3, li, p").forEach(function (el) {
+          var text = (el.textContent || "").replace(/\s+/g, " ").trim();
+          if (text && lines.indexOf(text) === -1) lines.push(text);
+        });
+      }
+      copyText(lines.join("\n"));
+    });
+  });
+}
 function initApp() {
   initNavToggle();
   initActiveNav();
   updateQuickFontLabel();
-  initEntranceAnimations();
+  initCopyText();
+  initCopyPage();
+  if (!navigator.onLine) showBanner('现在是离线状态，短语和偏好卡还能用', 'info', 5000);
+  window.addEventListener("offline", function () { showBanner('现在是离线状态，短语和偏好卡还能用', 'info', 5000); });
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initApp);
 else initApp();
