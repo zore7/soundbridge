@@ -1,242 +1,71 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>我的设置 — 听障沟通与办事支持平台</title>
-  <meta name="description" content="自定义字体大小、行距和沟通偏好设置。所有数据保存在您的浏览器本地。">
-  <link rel="stylesheet" href="../css/variables.css">
-  <link rel="stylesheet" href="../css/style.css">
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>我的设置与沟通卡 — 听障沟通与办事支持平台</title>
+  <meta name="description" content="调整字体和行距，选择沟通偏好并生成可打印的个人沟通卡。">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="../css/variables.css"><link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
   <a href="#main-content" class="sr-only skip-link">跳转到主要内容</a>
-
-  <header class="site-header">
-    <div class="container">
-      <div class="site-title">
-        <a href="../index.html">听障沟通与办事支持平台</a>
-      </div>
-      <button
-        class="nav-toggle"
-        aria-expanded="false"
-        aria-controls="main-nav"
-        aria-label="打开导航菜单"
-        type="button"
-      >
-        <span class="nav-icon" aria-hidden="true"></span>
-      </button>
-      <nav class="site-nav" id="main-nav" aria-label="主导航">
-        <ul>
-          <li><a href="../index.html">首页</a></li>
-          <li><a href="communicate.html">沟通帮助</a></li>
-          <li><a href="tasks.html">办事指南</a></li>
-          <li><a href="support.html">找到支持</a></li>
-          <li><a href="for-others.html">给身边人</a></li>
-          <li><a href="settings.html">我的设置</a></li>
-        </ul>
-      </nav>
-    </div>
-  </header>
-
-  <main id="main-content" class="site-main">
-    <div class="container">
-      <h1 class="page-title">我的设置</h1>
-      <p class="page-subtitle">自定义你的阅读和沟通偏好。所有设置自动保存在你的浏览器中。</p>
-
-      <!-- 显示设置 -->
-      <section aria-labelledby="sec-display" style="margin-bottom: var(--space-2xl);">
-        <h2 id="sec-display" class="section-title">显示设置</h2>
-
-        <!-- 字体大小 -->
-        <fieldset class="form-group" style="border: none; padding: 0;">
-          <legend class="form-label">字体大小</legend>
-          <div class="radio-group" id="font-size-group" role="radiogroup" aria-label="选择字体大小">
-            <label class="radio-label">
-              <input type="radio" name="fontSize" value="16" onchange="setFontSize(16);updateFontUI();"> 16px — 较小
-            </label>
-            <label class="radio-label">
-              <input type="radio" name="fontSize" value="18" onchange="setFontSize(18);updateFontUI();"> 18px — 默认
-            </label>
-          </div>
-        </fieldset>
-
-        <!-- 行距 -->
-        <fieldset class="form-group" style="border: none; padding: 0;">
-          <legend class="form-label">行距</legend>
-          <div class="radio-group" id="line-height-group" role="radiogroup" aria-label="选择行距">
-            <label class="radio-label">
-              <input type="radio" name="lineHeight" value="1.4" onchange="setLineHeight(1.4);updateLineUI();"> 1.4 — 紧凑
-            </label>
-            <label class="radio-label">
-              <input type="radio" name="lineHeight" value="1.6" onchange="setLineHeight(1.6);updateLineUI();"> 1.6 — 默认
-            </label>
-            <label class="radio-label">
-              <input type="radio" name="lineHeight" value="1.8" onchange="setLineHeight(1.8);updateLineUI();"> 1.8 — 较宽
-            </label>
-          </div>
-        </fieldset>
-
-      </section>
-
-      <!-- 沟通偏好 -->
-      <section aria-labelledby="sec-comm" style="margin-bottom: var(--space-2xl);">
-        <h2 id="sec-comm" class="section-title">沟通偏好</h2>
-        <p style="margin-bottom: var(--space-md); color: var(--color-text-secondary);">
-          选择你偏好的沟通方式，这些偏好将用于生成你的沟通卡片。
-        </p>
-        <fieldset class="form-group" style="border: none; padding: 0;">
-          <legend class="sr-only">沟通偏好选项</legend>
-          <div class="checkbox-group" id="comm-prefs-group">
-            <label class="checkbox-label">
-              <input type="checkbox" name="commPrefs" value="text" onchange="saveCommPrefsUI();"> 文字沟通（打字/写字板）
-            </label>
-            <label class="checkbox-label">
-              <input type="checkbox" name="commPrefs" value="face-me" onchange="saveCommPrefsUI();"> 面对我说话
-            </label>
-            <label class="checkbox-label">
-              <input type="checkbox" name="commPrefs" value="slow" onchange="saveCommPrefsUI();"> 请放慢语速
-            </label>
-            <label class="checkbox-label">
-              <input type="checkbox" name="commPrefs" value="subtitle" onchange="saveCommPrefsUI();"> 我需要字幕/文字稿
-            </label>
-            <label class="checkbox-label">
-              <input type="checkbox" name="commPrefs" value="lip-reading" onchange="saveCommPrefsUI();"> 我会读唇语
-            </label>
-            <label class="checkbox-label">
-              <input type="checkbox" name="commPrefs" value="sign-language" onchange="saveCommPrefsUI();"> 我使用手语
-            </label>
-            <label class="checkbox-label">
-              <input type="checkbox" name="commPrefs" value="pen-paper" onchange="saveCommPrefsUI();"> 请用纸笔交流
-            </label>
-          </div>
-        </fieldset>
-      </section>
-
-      <!-- 隐私与数据 -->
-      <section aria-labelledby="sec-privacy" style="margin-bottom: var(--space-2xl);">
-        <h2 id="sec-privacy" class="section-title">隐私与数据</h2>
-        <p style="margin-bottom: var(--space-md); color: var(--color-text-secondary);">
-          我们不收集个人信息，所有数据保存在您的浏览器本地，您可以随时删除。
-        </p>
-        <button
-          class="btn btn-danger"
-          onclick="handleClearData()"
-          type="button"
-        >
-          删除所有本地数据
-        </button>
-      </section>
-
-      <!-- 关于 -->
-      <section aria-labelledby="sec-about" style="margin-bottom: var(--space-2xl);">
-        <h2 id="sec-about" class="section-title">关于</h2>
-        <p style="color: var(--color-text-secondary); margin-bottom: var(--space-sm);">
-          一个帮助听障人士日常沟通与办事的纯前端工具网站。无需注册，不收集个人信息，所有设置保存在你的设备上。
-        </p>
-        <p>
-          反馈与建议：
-          <a href="mailto:feedback@soundbridge.example.com">feedback@soundbridge.example.com</a>
-        </p>
-      </section>
-    </div>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container">
-      <p>本网站遵循 WCAG 2.1 AA 无障碍标准 &middot; 不收集任何个人信息</p>
-      <p>最后更新：2026-07-26</p>
-    </div>
-  </footer>
-
-  <script src="../js/settings.js" defer></script>
-  <script src="../js/app.js" defer></script>
+  <header class="site-header"><div class="container"><div class="site-title"><a href="../index.html">听障沟通与办事支持平台</a></div><button class="nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="打开导航菜单" type="button"><span class="nav-icon" aria-hidden="true"></span></button><nav class="site-nav" id="main-nav" aria-label="主导航"><ul><li><a href="../index.html">首页</a></li><li><a href="communicate.html">沟通帮助</a></li><li><a href="tasks.html">办事指南</a></li><li><a href="support.html">支持与权益</a></li><li><a href="for-others.html">给身边人</a></li><li><a href="settings.html">我的</a></li></ul></nav></div></header>
+  <main id="main-content" class="site-main" tabindex="-1"><div class="container">
+    <h1 class="page-title">我的</h1><p class="page-subtitle">显示设置会立即应用到全站，包括快速沟通页。所有内容只保存在当前浏览器。</p>
+    <section class="content-section" aria-labelledby="sec-display">
+      <h2 id="sec-display" class="section-title">显示设置</h2>
+      <fieldset class="form-group" style="border:0"><legend class="form-label">字体大小（16–24px）</legend><div class="radio-group" role="radiogroup" aria-label="选择字体大小">
+        <label class="radio-label"><input type="radio" name="fontSize" value="16" onchange="setFontSize(16);updateFontUI()">16px — 较小</label>
+        <label class="radio-label"><input type="radio" name="fontSize" value="18" onchange="setFontSize(18);updateFontUI()">18px — 默认</label>
+        <label class="radio-label"><input type="radio" name="fontSize" value="20" onchange="setFontSize(20);updateFontUI()">20px — 较大</label>
+        <label class="radio-label"><input type="radio" name="fontSize" value="22" onchange="setFontSize(22);updateFontUI()">22px — 大</label>
+        <label class="radio-label"><input type="radio" name="fontSize" value="24" onchange="setFontSize(24);updateFontUI()">24px — 特大</label>
+      </div></fieldset>
+      <fieldset class="form-group" style="border:0"><legend class="form-label">行距</legend><div class="radio-group" role="radiogroup" aria-label="选择行距">
+        <label class="radio-label"><input type="radio" name="lineHeight" value="1.4" onchange="setLineHeight(1.4);updateLineUI()">1.4 — 紧凑</label>
+        <label class="radio-label"><input type="radio" name="lineHeight" value="1.6" onchange="setLineHeight(1.6);updateLineUI()">1.6 — 默认</label>
+        <label class="radio-label"><input type="radio" name="lineHeight" value="1.8" onchange="setLineHeight(1.8);updateLineUI()">1.8 — 较宽</label>
+        <label class="radio-label"><input type="radio" name="lineHeight" value="2.0" onchange="setLineHeight(2);updateLineUI()">2.0 — 宽松</label>
+      </div></fieldset>
+    </section>
+    <section class="content-section" aria-labelledby="sec-comm">
+      <h2 id="sec-comm" class="section-title">沟通偏好</h2><p class="section-intro">勾选符合你情况的项目，下方卡片会同步更新。</p>
+      <fieldset style="border:0"><legend class="sr-only">沟通偏好选项</legend><div class="checkbox-group">
+        <label class="checkbox-label"><input type="checkbox" name="commPrefs" value="text" onchange="saveCommPrefsUI()">请用文字沟通（打字或写字）</label>
+        <label class="checkbox-label"><input type="checkbox" name="commPrefs" value="face-me" onchange="saveCommPrefsUI()">请面对我说话</label>
+        <label class="checkbox-label"><input type="checkbox" name="commPrefs" value="slow" onchange="saveCommPrefsUI()">请放慢语速</label>
+        <label class="checkbox-label"><input type="checkbox" name="commPrefs" value="subtitle" onchange="saveCommPrefsUI()">我需要字幕或文字稿</label>
+        <label class="checkbox-label"><input type="checkbox" name="commPrefs" value="lip-reading" onchange="saveCommPrefsUI()">我会读唇语，请不要遮挡口部</label>
+        <label class="checkbox-label"><input type="checkbox" name="commPrefs" value="sign-language" onchange="saveCommPrefsUI()">我使用手语</label>
+        <label class="checkbox-label"><input type="checkbox" name="commPrefs" value="pen-paper" onchange="saveCommPrefsUI()">请用纸笔交流</label>
+      </div></fieldset>
+    </section>
+    <section class="content-section" id="preference-card" aria-labelledby="sec-card">
+      <h2 id="sec-card" class="section-title">我的沟通偏好卡</h2>
+      <div class="preference-card"><h3>你好，我是听障人士</h3><p>为了让我们更顺利地沟通，请这样与我交流：</p><ul class="preference-list" id="preference-list" aria-live="polite"></ul><p style="margin:16px 0 0;color:var(--color-text-secondary)">谢谢你的耐心与配合。</p></div>
+      <div class="inline-actions no-print"><button class="btn btn-primary" type="button" onclick="printPage()">打印或保存为 PDF</button><button class="btn btn-secondary" id="copy-card" type="button">复制卡片文字</button></div>
+    </section>
+    <section class="content-section" aria-labelledby="sec-privacy"><h2 id="sec-privacy" class="section-title">隐私与数据</h2><p class="section-intro">本网站无账号、无 Cookie、无追踪脚本。删除操作只会清除本站以 hearingAid_ 开头的本地数据。</p><button class="btn btn-danger" onclick="handleClearData()" type="button">删除本站所有本地数据</button></section>
+    <section aria-labelledby="sec-about"><h2 id="sec-about" class="section-title">关于与反馈</h2><p class="section-intro">一个帮助听障人士日常沟通与办事的纯前端工具网站。</p><a href="https://github.com/zore7/soundbridge/issues" target="_blank" rel="noopener noreferrer">在 GitHub 提交问题或建议<span class="sr-only">（新窗口打开）</span></a></section>
+  </div></main>
+  <footer class="site-footer"><div class="container"><p>显示与短语数据仅保存在浏览器本地。</p><p><a href="preference-card.html">旧版偏好卡链接</a>已并入本页</p></div></footer>
+  <script src="../js/settings.js" defer></script><script src="../js/app.js" defer></script>
   <script>
-    /* ============================================================
-       Settings page UI helpers
-       ============================================================ */
-
-    // Sync UI from saved settings
-    function updateFontUI() {
-      var current = getSetting('fontSize', 18);
-      var radios = document.querySelectorAll('input[name="fontSize"]');
-      radios.forEach(function (r) {
-        r.checked = (Number(r.value) === current);
-      });
+    var PREF_LABELS = {text:'请用文字沟通（打字或写字）','face-me':'请面对我说话',slow:'请放慢语速',subtitle:'我需要字幕或文字稿','lip-reading':'我会读唇语，请不要遮挡口部','sign-language':'我使用手语','pen-paper':'请用纸笔交流'};
+    function updateFontUI(){var current=Number(getSetting('fontSize',18));document.querySelectorAll('input[name="fontSize"]').forEach(function(r){r.checked=Number(r.value)===current;});}
+    function updateLineUI(){var current=Number(getSetting('lineHeight',1.6));document.querySelectorAll('input[name="lineHeight"]').forEach(function(r){r.checked=Number(r.value)===current;});}
+    function selectedPrefs(){return Array.prototype.map.call(document.querySelectorAll('input[name="commPrefs"]:checked'),function(cb){return cb.value;});}
+    function saveCommPrefsUI(){setCommunicationPrefs(selectedPrefs());renderPreferenceCard();}
+    function updateCommPrefsUI(){var prefs=getSetting('communicationPrefs',[]);document.querySelectorAll('input[name="commPrefs"]').forEach(function(cb){cb.checked=prefs.indexOf(cb.value)>-1;});renderPreferenceCard();}
+    function preferenceText(){var prefs=selectedPrefs();return '你好，我是听障人士。为了让我们更顺利地沟通：\n'+(prefs.length?prefs.map(function(p){return '• '+PREF_LABELS[p];}).join('\n'):'• 请先用文字与我交流')+'\n谢谢你的耐心与配合。';}
+    function renderPreferenceCard(){var list=document.getElementById('preference-list');if(!list)return;var prefs=selectedPrefs();list.textContent='';(prefs.length?prefs:['text']).forEach(function(p){var li=document.createElement('li');li.textContent=PREF_LABELS[p];list.appendChild(li);});}
+    function handleClearData(){
+      var content=document.createElement('div');content.id='clear-data-dialog-content';content.hidden=true;
+      content.innerHTML='<h2 id="clear-data-dialog-content-title" class="dialog-title">确认删除</h2><div class="dialog-body"><p>确定删除本站所有本地设置、自定义短语和收藏吗？<strong>此操作无法撤销。</strong></p><p style="margin-top:8px">不会影响其他网站或浏览器书签。</p></div><div class="dialog-actions"><button class="btn btn-secondary" id="cancel-clear" type="button">取消</button><button class="btn btn-danger" id="confirm-clear-btn" type="button">确认删除</button></div>';
+      document.body.appendChild(content);openDialog(content.id);content.remove();
+      document.getElementById('cancel-clear').addEventListener('click',function(){closeDialog(true);});
+      document.getElementById('confirm-clear-btn').addEventListener('click',function(){if(clearAllData()){closeDialog(false);showBanner('本站本地数据已删除','success');setTimeout(function(){location.reload();},700);}else{showBanner('删除失败，请检查浏览器设置','error');}});
     }
-
-    function updateLineUI() {
-      var current = getSetting('lineHeight', 1.6);
-      var radios = document.querySelectorAll('input[name="lineHeight"]');
-      radios.forEach(function (r) {
-        r.checked = (Number(r.value) === current);
-      });
-    }
-
-    function saveCommPrefsUI() {
-      var checked = document.querySelectorAll('input[name="commPrefs"]:checked');
-      var values = [];
-      checked.forEach(function (cb) {
-        values.push(cb.value);
-      });
-      setCommunicationPrefs(values);
-    }
-
-    function updateCommPrefsUI() {
-      var prefs = getSetting('communicationPrefs', []);
-      var checkboxes = document.querySelectorAll('input[name="commPrefs"]');
-      checkboxes.forEach(function (cb) {
-        cb.checked = (prefs.indexOf(cb.value) > -1);
-      });
-    }
-
-    function handleClearData() {
-      var dialogContent = document.createElement('div');
-      dialogContent.id = 'clear-data-dialog-content';
-      dialogContent.innerHTML =
-        '<h2 id="clear-data-dialog-content-title" class="dialog-title">确认删除</h2>' +
-        '<div class="dialog-body">' +
-          '<p>确定要删除所有本地保存的设置和数据吗？<strong>此操作无法撤销。</strong></p>' +
-          '<p style="margin-top: 8px;">这不会影响您的浏览器书签或其他网站的数据。</p>' +
-        '</div>' +
-        '<div class="dialog-actions">' +
-          '<button class="btn btn-secondary" onclick="closeDialog(true)" type="button">取消</button>' +
-          '<button class="btn btn-danger" id="confirm-clear-btn" type="button">确认删除</button>' +
-        '</div>';
-
-      document.body.appendChild(dialogContent);
-
-      openDialog('clear-data-dialog-content');
-
-      // Bind confirm button after dialog is in the DOM
-      setTimeout(function () {
-        var confirmBtn = document.getElementById('confirm-clear-btn');
-        if (confirmBtn) {
-          confirmBtn.addEventListener('click', function () {
-            var cleared = clearAllData();
-            if (cleared) {
-              closeDialog(false);
-              showBanner('所有本地数据已删除', 'info');
-              setTimeout(function () {
-                window.location.reload();
-              }, 800);
-            }
-          });
-        }
-      }, 100);
-    }
-
-    // Initialize UI on page load
-    function initSettingsPage() {
-      updateFontUI();
-      updateLineUI();
-      updateCommPrefsUI();
-    }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initSettingsPage);
-    } else {
-      initSettingsPage();
-    }
+    function initSettingsPage(){updateFontUI();updateLineUI();updateCommPrefsUI();document.getElementById('copy-card').addEventListener('click',function(){copyText(preferenceText());});}
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initSettingsPage);else initSettingsPage();
   </script>
-</body>
-</html>
+</body></html>

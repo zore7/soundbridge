@@ -3,84 +3,53 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>我需要沟通帮助 — 听障沟通与办事支持平台</title>
-  <meta name="description" content="面对面交流、电话沟通、视频通话 — 选择适合你的沟通方式，快速表达需求。">
+  <title>沟通帮助 — 听障沟通与办事支持平台</title>
+  <meta name="description" content="实时语音字幕、面对面常用短语和文字朗读，选择适合你的沟通方式。">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
   <a href="#main-content" class="sr-only skip-link">跳转到主要内容</a>
-
-  <header class="site-header">
-    <div class="container">
-      <div class="site-title">
-        <a href="../index.html">听障沟通与办事支持平台</a>
-      </div>
-      <button class="nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="打开导航菜单" type="button">
-        <span class="nav-icon" aria-hidden="true"></span>
+  <header class="site-header"><div class="container">
+    <div class="site-title"><a href="../index.html">听障沟通与办事支持平台</a></div>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="打开导航菜单" type="button"><span class="nav-icon" aria-hidden="true"></span></button>
+    <nav class="site-nav" id="main-nav" aria-label="主导航"><ul>
+      <li><a href="../index.html">首页</a></li><li><a href="communicate.html">沟通帮助</a></li><li><a href="tasks.html">办事指南</a></li><li><a href="support.html">支持与权益</a></li><li><a href="for-others.html">给身边人</a></li><li><a href="settings.html">我的</a></li>
+    </ul></nav>
+  </div></header>
+  <main id="main-content" class="site-main" tabindex="-1"><div class="container">
+    <h1 class="page-title">我需要沟通帮助</h1>
+    <p class="page-subtitle">先选择场景，进入后可随时在「通话字幕」和「面对面短语」之间切换。</p>
+    <div class="card-grid">
+      <a href="video-call.html" class="feature-card">
+        <span class="card-icon-circle icon-warm" aria-hidden="true">💬</span>
+        <span class="card-title">通话字幕</span>
+        <span class="card-desc">把对方说话实时转成文字。适合支持语音识别的浏览器，需要网络与麦克风权限。</span>
+        <span class="card-arrow">开始识别</span>
+      </a>
+      <a href="video-call.html#face" class="feature-card">
+        <span class="card-icon-circle icon-mint" aria-hidden="true">🤝</span>
+        <span class="card-title">面对面常用短语</span>
+        <span class="card-desc">按场景浏览 220 条短语，搜索、添加自己的话，点击即可朗读给对方听。</span>
+        <span class="card-arrow">打开短语库</span>
+      </a>
+      <button class="feature-card feature-card-button" type="button" onclick="showBanner('电话实时转写受浏览器与电话系统限制，目前可先使用文字短信或面对面短语。', 'info', 5000)">
+        <span class="card-icon-circle icon-sky" aria-hidden="true">📞</span>
+        <span class="card-title">电话沟通</span>
+        <span class="card-desc">当前提供电话沟通常用文字；系统级实时电话转写仍在评估，不会伪装成已可用。</span>
+        <span class="card-arrow">查看说明</span>
       </button>
-      <nav class="site-nav" id="main-nav" aria-label="主导航">
-        <ul>
-          <li><a href="../index.html">首页</a></li>
-          <li><a href="communicate.html">沟通帮助</a></li>
-          <li><a href="tasks.html">办事指南</a></li>
-          <li><a href="support.html">找到支持</a></li>
-          <li><a href="for-others.html">给身边人</a></li>
-          <li><a href="settings.html">我的设置</a></li>
-        </ul>
-      </nav>
+      <a href="settings.html#preference-card" class="feature-card">
+        <span class="card-icon-circle icon-peach" aria-hidden="true">🪪</span>
+        <span class="card-title">我的沟通偏好卡</span>
+        <span class="card-desc">把“请写字”“请面对我”等需求生成一张可展示、可打印的卡片。</span>
+        <span class="card-arrow">生成卡片</span>
+      </a>
     </div>
-  </header>
-
-  <main id="main-content" class="site-main">
-    <div class="container">
-      <h1 class="page-title">我需要沟通帮助</h1>
-      <p class="page-subtitle">面对面交流、电话沟通、视频通话 — 选择适合你的沟通方式。</p>
-
-      <!-- 沟通方式选择 -->
-      <div class="card-grid">
-        <!-- 视频通话（主推功能） -->
-        <a href="video-call.html" class="feature-card">
-          <span class="card-icon-circle icon-warm" aria-hidden="true">📹</span>
-          <span class="card-title">视频通话 + 实时字幕</span>
-          <span class="card-desc">全屏视频通话界面，语音识别实时字幕，TTS 语音播报，纯净沉浸式体验。</span>
-          <span class="card-arrow">立即体验 →</span>
-        </a>
-
-        <!-- 面对面交流（翻页闪卡） -->
-        <a href="video-call.html#face" class="feature-card">
-          <span class="card-icon-circle icon-mint" aria-hidden="true">🤝</span>
-          <span class="card-title">面对面交流 · 翻页闪卡</span>
-          <span class="card-desc">220 张常用短语翻页浏览，支持自定义收藏，点击即可语音朗读。</span>
-          <span class="card-arrow">立即体验 →</span>
-        </a>
-
-        <!-- 电话沟通 -->
-        <div class="feature-card" onclick="showBanner('电话沟通功能即将上线，敬请期待！', 'info')" tabindex="0" role="button" aria-label="电话沟通，即将上线" onkeydown="if(event.key==='Enter')this.click()">
-          <span class="card-icon-circle icon-sky" aria-hidden="true">📞</span>
-          <span class="card-title">电话沟通</span>
-          <span class="card-desc">文字转语音拨打电话，让对方听到你想说的话。</span>
-          <span class="card-arrow">即将上线</span>
-        </div>
-      </div>
-
-      <!-- 快捷入口 -->
-      <div style="text-align: center; margin-top: var(--space-xl);">
-        <a href="settings.html" class="btn btn-secondary">
-          📋 我的沟通偏好设置
-        </a>
-      </div>
-    </div>
-  </main>
-
-  <footer class="site-footer">
-    <div class="container">
-      <p>本网站不收集任何个人信息，所有数据仅保存在您的浏览器本地。</p>
-      <p>最后更新：2026-07-26</p>
-    </div>
-  </footer>
-
-  <script src="../js/settings.js" defer></script>
-  <script src="../js/app.js" defer></script>
+    <div class="disclaimer-banner" style="margin-top:var(--space-xl)"><strong>隐私提示</strong>语音字幕能力由当前浏览器提供，识别服务及数据处理方式取决于浏览器。敏感对话请先确认环境；短语与设置只保存在本机。</div>
+  </div></main>
+  <footer class="site-footer"><div class="container"><p>不收集个人信息，数据仅保存在浏览器本地。</p><p><a href="settings.html">调整字体与行距</a></p></div></footer>
+  <script src="../js/settings.js" defer></script><script src="../js/app.js" defer></script>
 </body>
 </html>
