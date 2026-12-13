@@ -189,11 +189,12 @@ function decreaseFontSize() {
 function resetFontSize() { setFontSize(18); updateQuickFontLabel(); }
 function updateQuickFontLabel() {
   var label = document.getElementById("quick-font-label");
-  if (label) label.textContent = getSetting("fontSize", 18) + "px";
+  var sizes = (typeof FONT_SIZES !== "undefined") ? FONT_SIZES : [16, 18, 20, 22, 24];
+  var labels = { 16: "小", 18: "标准", 20: "大", 22: "特大", 24: "最大" };
+  var current = Number(getSetting("fontSize", 18));
+  if (label) label.textContent = labels[current] || (current + "px");
   var decrease = document.getElementById("font-decrease");
   var increase = document.getElementById("font-increase");
-  var sizes = (typeof FONT_SIZES !== "undefined") ? FONT_SIZES : [16, 18, 20, 22, 24];
-  var current = Number(getSetting("fontSize", 18));
   if (decrease) decrease.disabled = current <= sizes[0];
   if (increase) increase.disabled = current >= sizes[sizes.length - 1];
 }
