@@ -51,7 +51,7 @@
           <span class="index-num" aria-hidden="true">01</span>
           <span>
             <span class="index-title">通话字幕</span>
-            <span class="index-desc" style="display:block">对方说话，屏幕上出字。适合面对面、窗口、诊室这类安静场合。需要麦克风权限和网络。</span>
+            <span class="index-desc">对方说话，屏幕上出字。适合面对面、窗口、诊室这类安静场合。需要麦克风权限和网络。</span>
           </span>
           <span class="index-arrow" aria-hidden="true">→</span>
         </a>
@@ -60,29 +60,58 @@
           <span class="index-num" aria-hidden="true">02</span>
           <span>
             <span class="index-title">面对面短语</span>
-            <span class="index-desc" style="display:block">220 句常用话，按场景分类。点一下就念出来，也可以加自己的话。</span>
+            <span class="index-desc">220 句常用话，按场景分类。点一下就念出来，也可以加自己的话。</span>
           </span>
           <span class="index-arrow" aria-hidden="true">→</span>
         </a>
 
-        <button class="index-row" type="button" onclick="showBanner('电话实时转写目前做不了，可以先用短信，或者用面对面短语。', 'info', 5000)">
+        <a class="index-row" href="#phone">
           <span class="index-num" aria-hidden="true">03</span>
           <span>
-            <span class="index-title">打电话</span>
-            <span class="index-desc" style="display:block">系统级电话转写还没有可靠方案，这里不放看起来能用、其实不能用的按钮。</span>
+            <span class="index-title">打电话怎么办</span>
+            <span class="index-desc">电话转写做不了，但可以改成短信或微信文字。这里有现成的话，复制就能发。</span>
           </span>
           <span class="index-arrow" aria-hidden="true">→</span>
-        </button>
+        </a>
 
         <a class="index-row" href="settings.html#preference-card">
           <span class="index-num" aria-hidden="true">04</span>
           <span>
             <span class="index-title">沟通偏好卡</span>
-            <span class="index-desc" style="display:block">把「请写字」「请面对我」这些话做成一张卡，可以给对方看，也可以打印出来。</span>
+            <span class="index-desc">把「请写字」「请面对我」这些话做成一张卡，可以给对方看，也可以打印出来。</span>
           </span>
           <span class="index-arrow" aria-hidden="true">→</span>
         </a>
       </div>
+
+      <section class="section" id="phone">
+        <h2 class="section-title">打电话怎么办</h2>
+        <p class="section-intro">系统级电话实时转写目前没有可靠方案。需要打电话时，先用一条文字把情况说清楚，再请对方用短信或微信文字回复。</p>
+        <div class="info-list">
+          <article>
+            <h3>先说明情况</h3>
+            <p>我听力不便，听不清电话。麻烦你用短信或微信文字回复我，谢谢。</p>
+            <div class="inline-actions no-print">
+              <button class="btn btn-secondary btn-sm" type="button" data-copy-text="我听力不便，听不清电话。麻烦你用短信或微信文字回复我，谢谢。">复制这句话</button>
+            </div>
+          </article>
+          <article>
+            <h3>问一件事</h3>
+            <p>我想咨询一件事，电话里说不清楚。方便的话请发文字给我，我看到就回。</p>
+            <div class="inline-actions no-print">
+              <button class="btn btn-secondary btn-sm" type="button" data-copy-text="我想咨询一件事，电话里说不清楚。方便的话请发文字给我，我看到就回。">复制这句话</button>
+            </div>
+          </article>
+          <article>
+            <h3>请对方帮忙转达</h3>
+            <p>麻烦你帮我转告他：我听力不便，请用文字和我联系。</p>
+            <div class="inline-actions no-print">
+              <button class="btn btn-secondary btn-sm" type="button" data-copy-text="麻烦你帮我转告他：我听力不便，请用文字和我联系。">复制这句话</button>
+              <a class="btn btn-ghost btn-sm" href="sms:">打开短信</a>
+            </div>
+          </article>
+        </div>
+      </section>
 
       <div class="disclaimer-banner">
         <strong>关于隐私</strong>

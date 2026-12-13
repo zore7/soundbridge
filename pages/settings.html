@@ -47,11 +47,11 @@
         <fieldset class="form-group">
           <legend class="form-label">字号</legend>
           <div class="radio-group" role="radiogroup" aria-label="选择字号">
-            <label class="radio-label"><input type="radio" name="fontSize" value="16" onchange="setFontSize(16);updateFontUI()"><span>16</span></label>
-            <label class="radio-label"><input type="radio" name="fontSize" value="18" onchange="setFontSize(18);updateFontUI()"><span>18</span></label>
-            <label class="radio-label"><input type="radio" name="fontSize" value="20" onchange="setFontSize(20);updateFontUI()"><span>20</span></label>
-            <label class="radio-label"><input type="radio" name="fontSize" value="22" onchange="setFontSize(22);updateFontUI()"><span>22</span></label>
-            <label class="radio-label"><input type="radio" name="fontSize" value="24" onchange="setFontSize(24);updateFontUI()"><span>24</span></label>
+            <label class="radio-label"><input type="radio" name="fontSize" value="16" onchange="setFontSize(16);updateFontUI()"><span>小<small>16</small></span></label>
+            <label class="radio-label"><input type="radio" name="fontSize" value="18" onchange="setFontSize(18);updateFontUI()"><span>标准<small>18</small></span></label>
+            <label class="radio-label"><input type="radio" name="fontSize" value="20" onchange="setFontSize(20);updateFontUI()"><span>大<small>20</small></span></label>
+            <label class="radio-label"><input type="radio" name="fontSize" value="22" onchange="setFontSize(22);updateFontUI()"><span>特大<small>22</small></span></label>
+            <label class="radio-label"><input type="radio" name="fontSize" value="24" onchange="setFontSize(24);updateFontUI()"><span>最大<small>24</small></span></label>
           </div>
         </fieldset>
 
@@ -100,8 +100,12 @@
 
       <section class="section">
         <h2 class="section-title">隐私与数据</h2>
-        <p class="section-intro">本站没有账号、没有 Cookie、没有追踪脚本。删除只会清掉本站以 hearingAid_ 开头的数据。</p>
-        <button class="btn btn-danger" type="button" onclick="handleClearData()">删除本站所有本地数据</button>
+        <p class="section-intro">本站没有账号、没有 Cookie、没有追踪脚本。字幕记录、最近使用、清单勾选和本趟记录都只存在你这台设备的浏览器里。</p>
+        <div class="inline-actions no-print">
+          <button class="btn btn-secondary" type="button" onclick="handleClearRecords()">清除记录</button>
+          <button class="btn btn-danger" type="button" onclick="handleClearData()">删除本站所有数据</button>
+        </div>
+        <p class="section-intro">「清除记录」只删字幕、最近使用、清单勾选和本趟记录，保留字号、行距、偏好、收藏和自定义短语。</p>
       </section>
 
       <section class="section">
@@ -135,10 +139,16 @@
     function renderPreferenceCard(){var list=document.getElementById('preference-list');if(!list)return;var prefs=selectedPrefs();list.textContent='';(prefs.length?prefs:['text']).forEach(function(p){var li=document.createElement('li');li.textContent=PREF_LABELS[p];list.appendChild(li);});}
     function handleClearData(){
       var content=document.createElement('div');content.id='clear-data-dialog-content';content.hidden=true;
-      content.innerHTML='<h2 id="clear-data-dialog-content-title" class="dialog-title">确认删除</h2><div class="dialog-body"><p>确定删除本站所有本地设置、自定义短语和收藏吗？<strong>此操作无法撤销。</strong></p><p style="margin-top:8px">不会影响其他网站或浏览器书签。</p></div><div class="dialog-actions"><button class="btn btn-secondary" id="cancel-clear" type="button">取消</button><button class="btn btn-danger" id="confirm-clear-btn" type="button">确认删除</button></div>';
+      content.innerHTML='<h2 id="clear-data-dialog-content-title" class="dialog-title">确认删除</h2><div class="dialog-body"><p>确定删除本站所有本地设置、自定义短语和收藏吗？<strong>此操作无法撤销。</strong></p><p class="dialog-note">不会影响其他网站或浏览器书签。</p></div><div class="dialog-actions"><button class="btn btn-secondary" id="cancel-clear" type="button">取消</button><button class="btn btn-danger" id="confirm-clear-btn" type="button">确认删除</button></div>';
       document.body.appendChild(content);openDialog(content.id);content.remove();
       document.getElementById('cancel-clear').addEventListener('click',function(){closeDialog(true);});
       document.getElementById('confirm-clear-btn').addEventListener('click',function(){if(clearAllData()){closeDialog(false);showBanner('本站本地数据已删除','success');setTimeout(function(){location.reload();},700);}else{showBanner('删除失败，请检查浏览器设置','error');}});
+    }
+    function handleClearRecords(){
+      var keys=['hearingAid_caption_log','hearingAid_recent_phrases'];
+      for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&(k.indexOf('hearingAid_checklist_')===0||k.indexOf('hearingAid_trip_')===0))keys.push(k);}
+      keys.forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});
+      showBanner('记录已清除','success');
     }
     function initSettingsPage(){updateFontUI();updateLineUI();updateCommPrefsUI();document.getElementById('copy-card').addEventListener('click',function(){copyText(preferenceText());});}
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initSettingsPage);else initSettingsPage();
