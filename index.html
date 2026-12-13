@@ -4,111 +4,83 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>听障沟通与办事支持平台</title>
-  <meta name="description" content="快速表达沟通需求，完成重要事务，找到可信支持。一个帮助听障人士日常沟通与办事的纯前端工具网站。">
+  <meta name="description" content="快速表达沟通需求，准备重要事务，找到可信支持。无需注册，数据仅保存在本地。">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/variables.css">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <a href="#main-content" class="sr-only skip-link">跳转到主要内容</a>
-
   <header class="site-header">
     <div class="container">
-      <div class="site-title">
-        <a href="index.html">听障沟通与办事支持平台</a>
-      </div>
-      <button
-        class="nav-toggle"
-        aria-expanded="false"
-        aria-controls="main-nav"
-        aria-label="打开导航菜单"
-        type="button"
-      >
-        <span class="nav-icon" aria-hidden="true"></span>
-      </button>
+      <div class="site-title"><a href="index.html">听障沟通与办事支持平台</a></div>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="打开导航菜单" type="button"><span class="nav-icon" aria-hidden="true"></span></button>
       <nav class="site-nav" id="main-nav" aria-label="主导航">
         <ul>
           <li><a href="index.html">首页</a></li>
           <li><a href="pages/communicate.html">沟通帮助</a></li>
           <li><a href="pages/tasks.html">办事指南</a></li>
-          <li><a href="pages/support.html">找到支持</a></li>
+          <li><a href="pages/support.html">支持与权益</a></li>
           <li><a href="pages/for-others.html">给身边人</a></li>
-          <li><a href="pages/settings.html">我的设置</a></li>
+          <li><a href="pages/settings.html">我的</a></li>
         </ul>
       </nav>
     </div>
   </header>
-
-  <main id="main-content" class="site-main" style="padding: 0;">
+  <main id="main-content" class="site-main" style="padding:0" tabindex="-1">
     <div class="hero-wrapper">
       <div class="hero-card">
-
-        <!-- 渐变封面区域 -->
         <div class="hero-content">
           <h1 class="hero-title">听障沟通与办事支持平台</h1>
-          <p class="hero-subtitle">快速表达沟通需求，完成重要事务，找到可信支持。</p>
-          <p class="hero-privacy">🔒 无需注册，所有设置仅保存在本地浏览器中</p>
+          <p class="hero-subtitle">快速表达沟通需求，准备重要事务，找到可信支持。</p>
+          <p class="hero-privacy">无需注册 · 数据仅保存在本地浏览器</p>
           <div class="hero-actions">
-            <a href="pages/communicate.html" class="btn btn-primary btn-lg">开始沟通帮助</a>
+            <a href="pages/video-call.html" class="btn btn-primary btn-lg">立即快速沟通</a>
             <a href="pages/settings.html" class="btn btn-outline-primary btn-lg">调整显示设置</a>
           </div>
         </div>
-
-        <!-- 白色内容区域 — 四大功能入口 -->
         <div class="hero-body">
           <h2 class="section-title">选择你需要的支持</h2>
           <div class="card-grid">
             <a href="pages/communicate.html" class="feature-card">
               <span class="card-icon-circle icon-warm" aria-hidden="true">💬</span>
               <span class="card-title">我需要沟通帮助</span>
-              <span class="card-desc">面对面交流、电话沟通、视频通话 — 选择适合你的沟通方式。</span>
+              <span class="card-desc">实时语音字幕、常用短语和文字朗读，选择适合你的沟通方式。</span>
               <span class="card-arrow">进入</span>
             </a>
-
             <a href="pages/tasks.html" class="feature-card">
               <span class="card-icon-circle icon-mint" aria-hidden="true">📋</span>
               <span class="card-title">我需要办事</span>
-              <span class="card-desc">就医、政务、就业、学习 — 准备常用表达，了解流程权益。</span>
+              <span class="card-desc">就医、政务、就业、学习：提前准备材料、流程和常用表达。</span>
               <span class="card-arrow">进入</span>
             </a>
-
             <a href="pages/support.html" class="feature-card">
               <span class="card-icon-circle icon-sky" aria-hidden="true">📍</span>
-              <span class="card-title">找到支持</span>
-              <span class="card-desc">查找附近的听障服务资源、手语翻译、社区支持。</span>
+              <span class="card-title">支持与权益</span>
+              <span class="card-desc">了解可信查询渠道、求助准备和权益信息的官方核实方式。</span>
               <span class="card-arrow">进入</span>
             </a>
-
             <a href="pages/for-others.html" class="feature-card">
               <span class="card-icon-circle icon-peach" aria-hidden="true">👥</span>
               <span class="card-title">给家人、同事和服务人员</span>
-              <span class="card-desc">了解如何更好地与听障人士沟通，提供有效支持。</span>
+              <span class="card-desc">用清楚、尊重的方式与听障人士沟通，提供有效支持。</span>
               <span class="card-arrow">进入</span>
             </a>
           </div>
         </div>
-
-      </div><!-- /.hero-card -->
-
-      <!-- 快捷设置条 -->
-      <div class="quick-settings">
+      </div>
+      <div class="quick-settings" aria-label="快捷字体设置">
         <div class="quick-settings-inner">
           <span class="quick-settings-label">字体大小：</span>
-          <button class="btn btn-secondary btn-sm" onclick="decreaseFontSize()" aria-label="缩小字体" type="button">A-</button>
-          <button class="btn btn-secondary btn-sm" onclick="increaseFontSize()" aria-label="放大字体" type="button">A+</button>
-          <span id="quick-font-label" style="margin: 0 8px; font-size: 0.89rem;">18px</span>
+          <button class="btn btn-secondary btn-sm" id="font-decrease" onclick="decreaseFontSize()" aria-label="缩小字体" type="button">A-</button>
+          <button class="btn btn-secondary btn-sm" id="font-increase" onclick="increaseFontSize()" aria-label="放大字体" type="button">A+</button>
+          <span id="quick-font-label" aria-live="polite" style="margin:0 8px;font-size:.89rem">18px</span>
+          <a href="pages/settings.html" style="font-size:.89rem">更多设置</a>
         </div>
       </div>
-
-    </div><!-- /.hero-wrapper -->
-  </main>
-
-  <footer class="site-footer">
-    <div class="container">
-      <p>本网站不收集任何个人信息，所有数据仅保存在您的浏览器本地。</p>
-      <p>最后更新：2026-07-26</p>
     </div>
-  </footer>
-
+  </main>
+  <footer class="site-footer"><div class="container"><p>不收集个人信息，数据仅保存在浏览器本地。</p><p>界面与内容持续完善中</p></div></footer>
   <script src="js/settings.js" defer></script>
   <script src="js/app.js" defer></script>
 </body>

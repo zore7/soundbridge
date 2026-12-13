@@ -1,528 +1,201 @@
-/* ============================================================
-   Video Call — 视频通话 + 面对面翻页闪卡 交互逻辑
-   听障沟通与办事支持平台
-   ============================================================ */
-
-/* ============================================================
-   1. State
-   ============================================================ */
-var vcState = {
-  activeTab: 'call',
-  isOnline: navigator.onLine,
-  _flipTimer: null,
-  /* TTS */
-  speakerEnabled: true,
-  /* 面对面闪卡 */
-  currentCategory: 'all',
-  _showingCustom: false,
-  searchQuery: '',
-  filteredCards: []
-};
-
-/* ============================================================
-   2. Custom Phrases (localStorage)
-   ============================================================ */
+/* Quick communication: tabs, speech captions, phrase search, custom phrases and TTS. */
+var vcState = { activeTab: 'call', speakerEnabled: true, currentCategory: 'all', searchQuery: '', customReturnFocus: null };
 var CUSTOM_PHRASES_KEY = 'hearingAid_custom_phrases';
+var CATEGORY_COLORS = { all:'#A78BFA', medical:'#A78BFA', shopping:'#F472B6', emergency:'#EF4444', gov:'#FB923C', dining:'#34D399', transport:'#FBBF24', work:'#38BDF8', phone:'#818CF8', greetings:'#FB7185', common:'#94A3B8', __custom__:'#FBBF24' };
 
 function loadCustomPhrases() {
-  try {
-    var raw = localStorage.getItem(CUSTOM_PHRASES_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch (e) {
-    return [];
-  }
+  try { var value = JSON.parse(localStorage.getItem(CUSTOM_PHRASES_KEY)); return Array.isArray(value) ? value : []; }
+  catch (e) { return []; }
 }
-
 function saveCustomPhrases(list) {
-  try {
-    localStorage.setItem(CUSTOM_PHRASES_KEY, JSON.stringify(list));
-  } catch (e) {
-    console.warn('存储空间不足，无法保存自定义短语');
-  }
+  try { localStorage.setItem(CUSTOM_PHRASES_KEY, JSON.stringify(list)); return true; }
+  catch (e) { return false; }
 }
-
-function addCustomPhrase(text) {
-  var list = loadCustomPhrases();
-  list.push({ id: Date.now(), text: text });
-  saveCustomPhrases(list);
-}
-
-function deleteCustomPhrase(id) {
-  var list = loadCustomPhrases();
-  list = list.filter(function (item) { return item.id !== id; });
-  saveCustomPhrases(list);
-}
-
-/* ============================================================
-   3. Tab Switching
-   ============================================================ */
-function switchTab(tabId) {
+function switchTab(tabId, focusTab) {
+  if (tabId !== 'call' && tabId !== 'face') return;
   vcState.activeTab = tabId;
-
-  /* 按钮状态 */
-  var tabBtns = document.querySelectorAll('.vc-tab-btn');
-  tabBtns.forEach(function (btn) {
-    var match = btn.getAttribute('data-tab') === tabId;
-    btn.classList.toggle('is-active', match);
-    btn.setAttribute('aria-selected', String(match));
+  document.querySelectorAll('.vc-tab-btn').forEach(function (btn) {
+    var active = btn.dataset.tab === tabId;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-selected', String(active));
+    btn.tabIndex = active ? 0 : -1;
+    if (active && focusTab) btn.focus();
   });
-
-  /* 面板可见性 */
-  var panels = document.querySelectorAll('.vc-tab-panel');
-  panels.forEach(function (p) {
-    var panelId = p.id.replace('tab-', '');
-    p.classList.toggle('is-active', panelId === tabId);
+  document.querySelectorAll('.vc-tab-panel').forEach(function (panel) {
+    var active = panel.id === 'tab-' + tabId;
+    panel.classList.toggle('is-active', active);
+    panel.setAttribute('aria-hidden', String(!active));
   });
-
-  /* 字幕 + 控制栏：仅通话 Tab 可见 */
   var capsule = document.getElementById('subtitle-capsule');
-  var ctrlBar = document.getElementById('control-bar');
+  var controls = document.getElementById('control-bar');
   if (capsule) capsule.classList.toggle('is-hidden', tabId !== 'call');
-  if (ctrlBar) ctrlBar.classList.toggle('is-hidden', tabId !== 'call');
-
-  /* 同步 Tab 状态到语音识别模块 */
-  if (typeof SpeechRec !== 'undefined') {
-    if (tabId !== 'call') {
-      SpeechRec.stop();
-    }
-    SpeechRec.setTab(tabId);
-  }
-
-  /* 切换到面对面 Tab 时初始化侧边栏 + 渲染卡片 */
-  if (tabId === 'face') {
-    renderFaceSidebar();
-    renderFaceCardsAll();
-  }
+  if (controls) controls.classList.toggle('is-hidden', tabId !== 'call');
+  if (tabId !== 'call' && typeof SpeechRec !== 'undefined') SpeechRec.stop();
+  if (window.location.hash !== '#' + tabId) history.replaceState(null, '', '#' + tabId);
+  if (tabId === 'face') refreshFaceCards();
 }
-
-/* ============================================================
-   4. Speech Recognition Bridge — 桥接 SpeechRec 独立模块
-   ============================================================ */
-
-/* 初始化桥接：模块事件 → UI 更新 */
-(function _initSpeechBridge() {
-  if (typeof SpeechRec === 'undefined') return;
-
-  SpeechRec.onResult(function (text) {
-    updateSubtitleCapsule(text || '🎤 正在聆听...');
-  });
-
-  SpeechRec.onError(function (code, msg) {
-    updateSubtitleCapsule(msg);
-  });
-
-  SpeechRec.onState(function (state, msg) {
-    /* 仅 listening/starting/error 状态更新字幕，idle 保持识别文字不动 */
-    if (msg && state !== 'idle') updateSubtitleCapsule(msg);
-    _syncMicButton();
-  });
-
-  /* 初始同步按钮状态 */
-  _syncMicButton();
-})();
-
-function toggleMic() {
-  if (typeof SpeechRec === 'undefined') return;
-  SpeechRec.toggle();
-}
-
-function _syncMicButton() {
-  var btn = document.getElementById('btn-mic');
-  if (!btn) return;
-  var active = (typeof SpeechRec !== 'undefined') ? SpeechRec.isActive() : false;
-  btn.classList.toggle('is-listening', active);
-  btn.textContent = active ? '🎙️' : '🎤';
-  btn.setAttribute('aria-label', active ? '停止聆听' : '开始聆听');
-}
-
 function updateSubtitleCapsule(text) {
-  /* 仅通话 Tab 更新字幕，防止面对面卡片文字污染 */
   if (vcState.activeTab !== 'call') return;
   var el = document.getElementById('subtitle-capsule');
-  if (el) el.textContent = text;
+  if (el && text) el.textContent = text;
 }
-
-/* ============================================================
-   5. TTS (Web Speech API)
-   ============================================================ */
-
-/* iOS Safari 异步加载 voices 的缓存 */
-var _ttsVoices = null;
-var _ttsVoicesReady = false;
-
-function _preloadVoices() {
-  if (!window.speechSynthesis) return;
-  _ttsVoices = window.speechSynthesis.getVoices();
-  if (_ttsVoices && _ttsVoices.length > 0) {
-    _ttsVoicesReady = true;
-  }
+function syncMicButton() {
+  var btn = document.getElementById('btn-mic'), label = document.getElementById('mic-label');
+  if (!btn) return;
+  var active = typeof SpeechRec !== 'undefined' && SpeechRec.isActive();
+  btn.classList.toggle('is-listening', active);
+  btn.textContent = active ? '■' : '🎤';
+  btn.setAttribute('aria-label', active ? '停止聆听' : '开始聆听');
+  if (label) label.textContent = active ? '停止识别' : '开始识别';
 }
-
 function speakText(text) {
-  /* 仅面对面 Tab 允许 TTS，防止在通话 Tab 干扰语音识别 */
-  if (vcState.activeTab !== 'face') return;
-  if (!vcState.speakerEnabled) return;
-  if (!window.speechSynthesis) return;
-
+  if (vcState.activeTab !== 'face' || !vcState.speakerEnabled || !window.speechSynthesis) return;
   window.speechSynthesis.cancel();
-
   var utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = 'zh-CN';
-  utterance.rate = 0.85;
-  utterance.pitch = 1.0;
-  utterance.volume = 1.0;
-
-  /* 优先选择中文语音（使用缓存或实时获取） */
-  var voices = _ttsVoicesReady ? _ttsVoices : window.speechSynthesis.getVoices();
-  var zhVoice = null;
-  for (var i = 0; i < voices.length; i++) {
-    if (voices[i].lang.indexOf('zh-CN') === 0) {
-      zhVoice = voices[i];
-      break;
-    }
-  }
-  if (!zhVoice) {
-    for (var j = 0; j < voices.length; j++) {
-      if (voices[j].lang.indexOf('zh') === 0) {
-        zhVoice = voices[j];
-        break;
-      }
-    }
-  }
-  if (zhVoice) utterance.voice = zhVoice;
-
-  /* iOS Safari：voices 可能尚未加载，speak() 在用户手势同步调用时仍能工作 */
-  try {
-    window.speechSynthesis.speak(utterance);
-  } catch (e) {
-    console.warn('[TTS] speak() 失败:', e);
-  }
+  utterance.lang = 'zh-CN'; utterance.rate = .85;
+  var voices = window.speechSynthesis.getVoices();
+  var voice = voices.find(function (v) { return v.lang.toLowerCase().indexOf('zh') === 0; });
+  if (voice) utterance.voice = voice;
+  window.speechSynthesis.speak(utterance);
 }
-
 function toggleSpeaker() {
   vcState.speakerEnabled = !vcState.speakerEnabled;
+  if (!vcState.speakerEnabled && window.speechSynthesis) window.speechSynthesis.cancel();
   var btn = document.getElementById('btn-speaker');
-  if (!btn) return;
-  btn.classList.toggle('is-muted', !vcState.speakerEnabled);
-  btn.textContent = vcState.speakerEnabled ? '🔊' : '🔇';
-  btn.setAttribute('aria-label', vcState.speakerEnabled ? '语音播报开启' : '语音播报已关闭');
+  if (btn) {
+    btn.textContent = vcState.speakerEnabled ? '🔊 朗读开' : '🔇 朗读关';
+    btn.setAttribute('aria-pressed', String(vcState.speakerEnabled));
+    btn.setAttribute('aria-label', vcState.speakerEnabled ? '关闭语音朗读' : '开启语音朗读');
+  }
 }
-
-/* ============================================================
-   6. Face-to-Face: Sidebar Rendering
-   ============================================================ */
+function getFaceCardList() {
+  var query = vcState.searchQuery.toLowerCase();
+  if (vcState.currentCategory === '__custom__') {
+    return loadCustomPhrases().filter(function (item) { return !query || item.text.toLowerCase().indexOf(query) > -1; })
+      .map(function (item) { return { category:'__custom__', text:item.text, id:item.id }; });
+  }
+  if (typeof PHRASES === 'undefined') return [];
+  return PHRASES.filter(function (p) {
+    return (vcState.currentCategory === 'all' || p.category === vcState.currentCategory) &&
+      (!query || p.text.toLowerCase().indexOf(query) > -1);
+  });
+}
 function renderFaceSidebar() {
   var sidebar = document.getElementById('face-sidebar');
   if (!sidebar) return;
-
-  var html = '';
-
-  /* 系统分类 */
-  if (typeof PHRASE_CATEGORIES !== 'undefined') {
-    PHRASE_CATEGORIES.forEach(function (cat) {
-      var isActive = cat.id === vcState.currentCategory && !vcState._showingCustom;
-      html += '<button class="vc-face-sidebar-btn' + (isActive ? ' is-active' : '') +
-        '" data-category="' + cat.id + '" type="button">' +
-        cat.icon + ' ' + cat.name + '</button>';
-    });
-  }
-
-  /* 分隔线 */
-  html += '<div class="vc-face-sidebar-divider" aria-hidden="true"></div>';
-
-  /* ⭐ 我的收藏 */
-  var customCount = loadCustomPhrases().length;
-  html += '<button class="vc-face-sidebar-btn' + (vcState._showingCustom ? ' is-active' : '') +
-    '" data-category="__custom__" type="button">⭐ 我的 (' + customCount + ')</button>';
-
-  /* ＋ 添加按钮 */
-  html += '<button class="vc-face-sidebar-add" id="btn-add-custom" type="button">＋ 添加自定义</button>';
-
-  sidebar.innerHTML = html;
-}
-
-/* ============================================================
-   7. Face-to-Face: Card Rendering (Playful Geometric)
-   ============================================================ */
-
-/* 分类颜色映射 */
-var CATEGORY_COLORS = {
-  all: '#8B5CF6', medical: '#8B5CF6', shopping: '#F472B6',
-  emergency: '#EF4444', gov: '#F97316', dining: '#34D399',
-  transport: '#FBBF24', work: '#38BDF8', phone: '#818CF8',
-  greetings: '#FB7185', common: '#94A3B8'
-};
-
-/* 获取当前过滤后的卡片列表 */
-function getFaceCardList() {
-  /* __custom__ 分类 → 自定义短语 */
-  if (vcState._showingCustom) {
-    return loadCustomPhrases().map(function (item) {
-      return { category: '__custom__', text: item.text, _id: item.id };
-    });
-  }
-
-  /* 系统分类 */
-  if (typeof PHRASES === 'undefined') return [];
-
-  return PHRASES.filter(function (p) {
-    if (vcState.currentCategory !== 'all' && p.category !== vcState.currentCategory) {
-      return false;
-    }
-    if (vcState.searchQuery && p.text.indexOf(vcState.searchQuery) === -1) {
-      return false;
-    }
-    return true;
+  sidebar.textContent = '';
+  var categories = (typeof PHRASE_CATEGORIES !== 'undefined' ? PHRASE_CATEGORIES.slice() : []);
+  categories.push({ id:'__custom__', icon:'✏️', name:'我的短语 (' + loadCustomPhrases().length + ')' });
+  categories.forEach(function (cat) {
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'vc-face-sidebar-btn' + (cat.id === vcState.currentCategory ? ' is-active' : '');
+    btn.dataset.category = cat.id; btn.textContent = cat.icon + ' ' + cat.name;
+    btn.setAttribute('aria-pressed', String(cat.id === vcState.currentCategory));
+    sidebar.appendChild(btn);
   });
+  var add = document.createElement('button');
+  add.type = 'button'; add.id = 'btn-add-custom'; add.className = 'vc-face-sidebar-add'; add.textContent = '＋ 添加自己的话';
+  sidebar.appendChild(add);
 }
-
-/* 按分类分组渲染全部卡片 */
-function renderFaceCardsAll() {
+function refreshFaceCards() {
+  renderFaceSidebar();
   var container = document.getElementById('face-card-list');
   if (!container) return;
-
-  var list = vcState.filteredCards;
-  if (list.length === 0) {
-    container.innerHTML = '<p class="vc-face-empty">😅 没有找到匹配的常用语</p>';
-    updateFaceCount();
-    return;
+  container.textContent = '';
+  var list = getFaceCardList();
+  var count = document.getElementById('face-count');
+  if (count) count.textContent = '共 ' + list.length + ' 条';
+  if (!list.length) {
+    var empty = document.createElement('p'); empty.className = 'vc-face-empty';
+    empty.textContent = vcState.currentCategory === '__custom__' && !vcState.searchQuery ? '还没有自定义短语，点击左侧“添加自己的话”。' : '没有找到匹配的短语，请换个关键词。';
+    container.appendChild(empty); return;
   }
-
-  /* 按分类分组 */
   var groups = {};
-  for (var i = 0; i < list.length; i++) {
-    var card = list[i];
-    if (!groups[card.category]) groups[card.category] = [];
-    groups[card.category].push(card);
-  }
-
-  /* 保持 PHRASE_CATEGORIES 中定义的分类顺序 */
-  var orderedCategories = [];
-  if (typeof PHRASE_CATEGORIES !== 'undefined') {
-    for (var c = 0; c < PHRASE_CATEGORIES.length; c++) {
-      if (groups[PHRASE_CATEGORIES[c].id]) {
-        orderedCategories.push(PHRASE_CATEGORIES[c]);
+  list.forEach(function (card) { if (!groups[card.category]) groups[card.category] = []; groups[card.category].push(card); });
+  var order = vcState.currentCategory === '__custom__' ? [{id:'__custom__',icon:'✏️',name:'我的短语'}] : PHRASE_CATEGORIES.filter(function (cat) { return groups[cat.id]; });
+  var fragment = document.createDocumentFragment();
+  order.forEach(function (cat) {
+    var section = document.createElement('section'); section.className = 'vc-face-category-section';
+    section.style.setProperty('--cat-color', CATEGORY_COLORS[cat.id] || '#A78BFA');
+    var heading = document.createElement('h2'); heading.className = 'vc-face-cat-heading'; heading.textContent = cat.icon + ' ' + cat.name;
+    var grid = document.createElement('div'); grid.className = 'vc-face-card-grid';
+    groups[cat.id].forEach(function (card) {
+      var wrap = document.createElement('div'); wrap.className = 'vc-face-card-wrap';
+      var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'vc-face-card-pg'; btn.textContent = card.text;
+      btn.setAttribute('aria-label', '朗读：' + card.text);
+      btn.addEventListener('click', function () { speakText(card.text); btn.classList.add('is-speaking'); setTimeout(function(){btn.classList.remove('is-speaking');},200); });
+      wrap.appendChild(btn);
+      if (card.id) {
+        var del = document.createElement('button'); del.type = 'button'; del.className = 'vc-delete-custom'; del.textContent = '删除'; del.setAttribute('aria-label', '删除短语：' + card.text);
+        del.addEventListener('click', function () {
+          saveCustomPhrases(loadCustomPhrases().filter(function (item) { return item.id !== card.id; })); refreshFaceCards();
+        });
+        wrap.appendChild(del);
       }
-    }
-  }
-
-  /* 渲染 */
-  var html = '';
-  for (var j = 0; j < orderedCategories.length; j++) {
-    var cat = orderedCategories[j];
-    var cards = groups[cat.id];
-    var color = CATEGORY_COLORS[cat.id] || '#8B5CF6';
-
-    html += '<div class="vc-face-category-section" style="--cat-color:' + color + '">';
-    html += '<h3 class="vc-face-cat-heading">' + cat.icon + ' ' + cat.name + '</h3>';
-    html += '<div class="vc-face-card-grid">';
-
-    for (var k = 0; k < cards.length; k++) {
-      var text = cards[k].text;
-      html += '<button class="vc-face-card-pg" data-text="' +
-        text.replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;') +
-        '" type="button">' + text + '</button>';
-    }
-
-    html += '</div></div>';
-  }
-
-  container.innerHTML = html;
-  updateFaceCount();
+      grid.appendChild(wrap);
+    });
+    section.appendChild(heading); section.appendChild(grid); fragment.appendChild(section);
+  });
+  container.appendChild(fragment);
 }
-
-/* 更新卡片计数 */
-function updateFaceCount() {
-  var el = document.getElementById('face-count');
-  if (el) el.textContent = '共 ' + vcState.filteredCards.length + ' 张卡片';
-}
-
-/* 刷新卡片列表（搜索/分类切换时调用） */
-function refreshFaceCards() {
-  vcState.filteredCards = getFaceCardList();
-  renderFaceCardsAll();
-}
-
-/* ============================================================
-   8. Custom Phrase Dialog
-   ============================================================ */
 function openCustomDialog() {
-  var dlg = document.getElementById('custom-dialog');
-  var input = document.getElementById('custom-input');
-  if (!dlg) return;
-
-  dlg.classList.remove('is-hidden');
-
-  if (input) {
-    input.value = '';
-    setTimeout(function () { input.focus(); }, 100);
-  }
-
-  var saveBtn = document.getElementById('custom-save');
-  if (saveBtn) saveBtn.disabled = true;
+  var dlg = document.getElementById('custom-dialog'), input = document.getElementById('custom-input');
+  vcState.customReturnFocus = document.activeElement;
+  dlg.classList.remove('is-hidden'); input.value = ''; document.getElementById('custom-save').disabled = true;
+  input.focus();
 }
-
 function closeCustomDialog() {
-  var dlg = document.getElementById('custom-dialog');
-  if (dlg) dlg.classList.add('is-hidden');
+  document.getElementById('custom-dialog').classList.add('is-hidden');
+  if (vcState.customReturnFocus) vcState.customReturnFocus.focus();
 }
-
 function saveCustomPhrase() {
-  var input = document.getElementById('custom-input');
-  if (!input) return;
-  var text = input.value.trim();
+  var input = document.getElementById('custom-input'), text = input.value.trim();
   if (!text) return;
-
-  addCustomPhrase(text);
-  closeCustomDialog();
-  renderFaceSidebar();
-  if (vcState._showingCustom) {
-    refreshFaceCards();
-  }
+  var list = loadCustomPhrases(); list.push({id:Date.now(),text:text});
+  if (!saveCustomPhrases(list)) { input.setCustomValidity('保存失败，请检查浏览器存储空间'); input.reportValidity(); return; }
+  input.setCustomValidity(''); vcState.currentCategory = '__custom__'; closeCustomDialog(); refreshFaceCards();
 }
-
-/* ============================================================
-   9. Online Status
-   ============================================================ */
-function updateOnlineStatus() {
-  vcState.isOnline = navigator.onLine;
-}
-
-/* ============================================================
-   10. Event Binding
-   ============================================================ */
 function bindEvents() {
-  /* Tab 按钮 */
-  var tabBtns = document.querySelectorAll('.vc-tab-btn');
-  tabBtns.forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var tabId = btn.getAttribute('data-tab');
-      if (tabId) switchTab(tabId);
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.vc-tab-btn'));
+  tabs.forEach(function (btn, index) {
+    btn.addEventListener('click', function () { switchTab(btn.dataset.tab, false); });
+    btn.addEventListener('keydown', function (event) {
+      var next = event.key === 'ArrowRight' ? (index + 1) % tabs.length : event.key === 'ArrowLeft' ? (index - 1 + tabs.length) % tabs.length : -1;
+      if (next > -1) { event.preventDefault(); switchTab(tabs[next].dataset.tab, true); }
+      if (event.key === 'Home') { event.preventDefault(); switchTab('call', true); }
+      if (event.key === 'End') { event.preventDefault(); switchTab('face', true); }
     });
   });
-
-  /* 麦克风按钮 */
-  var micBtn = document.getElementById('btn-mic');
-  if (micBtn) micBtn.addEventListener('click', toggleMic);
-
-  /* 扬声器按钮 */
-  var spkBtn = document.getElementById('btn-speaker');
-  if (spkBtn) spkBtn.addEventListener('click', toggleSpeaker);
-
-  /* 分类侧边栏 — 事件委托 */
-  var sidebar = document.getElementById('face-sidebar');
-  if (sidebar) {
-    sidebar.addEventListener('click', function (e) {
-      var addBtn = e.target.closest('#btn-add-custom') || e.target.closest('.vc-face-sidebar-add');
-      if (addBtn) {
-        openCustomDialog();
-        return;
-      }
-
-      var catBtn = e.target.closest('.vc-face-sidebar-btn');
-      if (!catBtn) return;
-
-      var catId = catBtn.getAttribute('data-category');
-      vcState.currentCategory = catId;
-      vcState._showingCustom = (catId === '__custom__');
-      refreshFaceCards();
-      renderFaceSidebar();
-    });
-  }
-
-  /* 卡片列表点击 — 事件委托：TTS 朗读 + 高亮 */
-  var cardList = document.getElementById('face-card-list');
-  if (cardList) {
-    cardList.addEventListener('click', function (e) {
-      var card = e.target.closest('.vc-face-card-pg');
-      if (!card) return;
-      var text = card.getAttribute('data-text');
-      if (!text) return;
-
-      /* TTS 朗读 */
-      speakText(text);
-
-      /* 高亮动画 */
-      card.classList.add('is-speaking');
-      setTimeout(function () { card.classList.remove('is-speaking'); }, 150);
-    });
-  }
-
-  /* 自定义弹窗 */
-  var saveBtn = document.getElementById('custom-save');
-  var cancelBtn = document.getElementById('custom-cancel');
+  document.getElementById('btn-mic').addEventListener('click', function () { if (typeof SpeechRec !== 'undefined') SpeechRec.toggle(); });
+  document.getElementById('btn-speaker').addEventListener('click', toggleSpeaker);
+  document.getElementById('face-sidebar').addEventListener('click', function (event) {
+    var add = event.target.closest('#btn-add-custom'); if (add) { openCustomDialog(); return; }
+    var btn = event.target.closest('[data-category]'); if (btn) { vcState.currentCategory = btn.dataset.category; refreshFaceCards(); }
+  });
+  var timer, search = document.getElementById('face-search');
+  search.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(function(){vcState.searchQuery=search.value.trim();refreshFaceCards();},250); });
+  document.getElementById('custom-save').addEventListener('click', saveCustomPhrase);
+  document.getElementById('custom-cancel').addEventListener('click', closeCustomDialog);
+  document.getElementById('custom-input').addEventListener('input', function () { this.setCustomValidity(''); document.getElementById('custom-save').disabled = !this.value.trim(); });
   var dlg = document.getElementById('custom-dialog');
-  if (saveBtn) saveBtn.addEventListener('click', saveCustomPhrase);
-  if (cancelBtn) cancelBtn.addEventListener('click', closeCustomDialog);
-  if (dlg) {
-    dlg.addEventListener('click', function (e) {
-      if (e.target === dlg) closeCustomDialog();
-    });
-  }
-
-  /* 搜索 — 300ms 防抖 */
-  var searchInput = document.getElementById('face-search');
-  var searchTimer = null;
-  if (searchInput) {
-    searchInput.addEventListener('input', function () {
-      clearTimeout(searchTimer);
-      searchTimer = setTimeout(function () {
-        vcState.searchQuery = searchInput.value.trim();
-        refreshFaceCards();
-      }, 300);
-    });
-  }
-
-  /* 自定义输入实时校验 */
-  var customInput = document.getElementById('custom-input');
-  if (customInput) {
-    customInput.addEventListener('input', function () {
-      var save = document.getElementById('custom-save');
-      if (save) save.disabled = this.value.trim() === '';
-    });
-  }
-
-  /* 键盘支持：ESC 关闭弹窗 */
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') {
-      var customDlg = document.getElementById('custom-dialog');
-      if (customDlg && !customDlg.classList.contains('is-hidden')) {
-        closeCustomDialog();
-      }
+  dlg.addEventListener('click', function (event) { if (event.target === dlg) closeCustomDialog(); });
+  document.addEventListener('keydown', function (event) {
+    if (event.key === 'Escape' && !dlg.classList.contains('is-hidden')) closeCustomDialog();
+    if (event.key === 'Tab' && !dlg.classList.contains('is-hidden')) {
+      var items = dlg.querySelectorAll('textarea, button:not(:disabled)'), first = items[0], last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     }
   });
-
-  /* 在线/离线 */
-  window.addEventListener('online', updateOnlineStatus);
-  window.addEventListener('offline', updateOnlineStatus);
 }
-
-/* ============================================================
-   11. Initialization
-   ============================================================ */
 function initVideoCall() {
-  renderFaceSidebar();
-  refreshFaceCards();
-  updateOnlineStatus();
-  bindEvents();
-
-  /* iOS Safari：预加载 TTS voices（异步加载，voiceschanged 事件触发后缓存） */
-  if (window.speechSynthesis) {
-    _preloadVoices();
-    window.speechSynthesis.addEventListener('voiceschanged', function () {
-      _preloadVoices();
-      console.log('[TTS] voices 已就绪，共 ' + (_ttsVoices ? _ttsVoices.length : 0) + ' 个');
-    });
+  if (typeof SpeechRec !== 'undefined') {
+    SpeechRec.onResult(updateSubtitleCapsule); SpeechRec.onError(function (code,msg){updateSubtitleCapsule(msg);});
+    SpeechRec.onState(function (state,msg) { if (msg && state !== 'idle') updateSubtitleCapsule(msg); syncMicButton(); });
   }
-
-  /* Hash 路由：video-call.html#face → 默认打开面对面 Tab */
-  if (window.location.hash === '#face') {
-    switchTab('face');
-  }
+  bindEvents(); refreshFaceCards(); syncMicButton();
+  if (window.speechSynthesis) window.speechSynthesis.getVoices();
+  switchTab(window.location.hash === '#face' ? 'face' : 'call', false);
 }
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', initVideoCall);
-} else {
-  initVideoCall();
-}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initVideoCall);
+else initVideoCall();
