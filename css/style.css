@@ -262,7 +262,7 @@ img, svg { display: block; max-width: 100%; }
 
 .btn-secondary {
   background: var(--surface);
-  border-color: var(--segment, var(--line-strong));
+  border-color: var(--line-strong);
   color: var(--ink);
 }
 .btn-secondary:hover { border-color: var(--ink); color: var(--ink); }
