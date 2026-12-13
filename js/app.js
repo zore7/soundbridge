@@ -1,398 +1,211 @@
-/* ============================================================
-   App — 听障沟通与办事支持平台
-   Global interactions: nav toggle, active page highlight,
-   clipboard, print, favorites, dialogs.
-   ============================================================ */
-
-/* ============================================================
-   1. Mobile Navigation Toggle
-   ============================================================ */
+/* Global interactions: navigation, clipboard, banners, favorites and dialogs. */
 function initNavToggle() {
   var toggleBtn = document.querySelector(".nav-toggle");
   var nav = document.querySelector(".site-nav");
-
   if (!toggleBtn || !nav) return;
 
+  function setOpen(open) {
+    toggleBtn.setAttribute("aria-expanded", String(open));
+    toggleBtn.setAttribute("aria-label", open ? "关闭导航菜单" : "打开导航菜单");
+    nav.classList.toggle("is-open", open);
+  }
+
   toggleBtn.addEventListener("click", function () {
-    var expanded = toggleBtn.getAttribute("aria-expanded") === "true";
-    toggleBtn.setAttribute("aria-expanded", String(!expanded));
-    nav.classList.toggle("is-open");
+    setOpen(toggleBtn.getAttribute("aria-expanded") !== "true");
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && nav.classList.contains("is-open")) {
+      setOpen(false);
+      toggleBtn.focus();
+    }
+  });
+  document.addEventListener("click", function (event) {
+    if (window.innerWidth < 768 && nav.classList.contains("is-open") &&
+        !event.target.closest(".site-header")) setOpen(false);
+  });
+  nav.addEventListener("click", function (event) {
+    if (event.target.closest("a") && window.innerWidth < 768) setOpen(false);
   });
 }
 
-/* ============================================================
-   2. Current Page Navigation Highlight
-   ============================================================ */
 function initActiveNav() {
-  var currentPath = window.location.pathname;
-  var navLinks = document.querySelectorAll(".site-nav a");
-
-  navLinks.forEach(function (link) {
-    var href = link.getAttribute("href");
-    if (!href) return;
-
-    // Normalize paths for comparison
-    var linkPath = href.replace(/\/$/, "");
-    var curPath = currentPath.replace(/\/$/, "");
-
-    // Match: exact path ends, or index.html matches root
-    if (
-      curPath.endsWith(linkPath) ||
-      (linkPath === "index.html" && (curPath === "" || curPath.endsWith("/"))) ||
-      (linkPath === "../index.html" && (curPath === "" || curPath.endsWith("/")))
-    ) {
+  var file = window.location.pathname.split("/").pop() || "index.html";
+  document.querySelectorAll(".site-nav a").forEach(function (link) {
+    var href = link.getAttribute("href") || "";
+    var target = href.split("/").pop().split("#")[0] || "index.html";
+    if (target === file) {
       link.classList.add("active");
       link.setAttribute("aria-current", "page");
     }
   });
 }
 
-/* ============================================================
-   3. Copy to Clipboard
-   ============================================================ */
-/**
- * Copy text to clipboard with visual feedback banner.
- * @param {string} text — text to copy
- */
 function copyText(text) {
-  var doCopy = function (text) {
-    return new Promise(function (resolve, reject) {
-      // Try Clipboard API first
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(resolve).catch(reject);
-      } else {
-        // Fallback: execCommand
-        try {
-          var textarea = document.createElement("textarea");
-          textarea.value = text;
-          textarea.style.position = "fixed";
-          textarea.style.left = "-9999px";
-          textarea.style.top = "-9999px";
-          document.body.appendChild(textarea);
-          textarea.focus();
-          textarea.select();
-          var success = document.execCommand("copy");
-          document.body.removeChild(textarea);
-          if (success) {
-            resolve();
-          } else {
-            reject(new Error("execCommand copy failed"));
-          }
-        } catch (err) {
-          reject(err);
-        }
-      }
-    });
-  };
+  function fallbackCopy() {
+    var textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.style.position = "fixed";
+    textarea.style.left = "-9999px";
+    document.body.appendChild(textarea);
+    textarea.select();
+    var success = document.execCommand("copy");
+    textarea.remove();
+    if (!success) throw new Error("copy failed");
+  }
 
-  doCopy(text).then(function () {
-    showBanner("已复制到剪贴板", "success");
-  }).catch(function () {
-    showBanner("复制失败，请手动复制", "error");
-  });
+  var operation = navigator.clipboard && window.isSecureContext
+    ? navigator.clipboard.writeText(text)
+    : new Promise(function (resolve, reject) {
+        try { fallbackCopy(); resolve(); } catch (e) { reject(e); }
+      });
+  operation.then(function () { showBanner("已复制到剪贴板", "success"); })
+    .catch(function () { showBanner("复制失败，请选中文字手动复制", "error"); });
 }
 
-/**
- * Show a fixed-position banner that auto-dismisses.
- * @param {string} message — text to display
- * @param {string} type — "success" | "error" | "info"
- * @param {number} duration — ms before auto-dismiss (default 3000)
- */
 function showBanner(message, type, duration) {
   type = type || "info";
   duration = duration || 3000;
-
-  // Remove any existing banner
   var existing = document.querySelector(".banner-fixed");
-  if (existing) {
-    existing.remove();
-  }
-
+  if (existing) existing.remove();
   var banner = document.createElement("div");
   banner.className = "banner banner-" + type + " banner-fixed";
   banner.setAttribute("role", "status");
   banner.setAttribute("aria-live", "polite");
-
-  var icon = "";
-  if (type === "success") icon = "✓ ";
-  if (type === "error") icon = "✗ ";
-
-  banner.textContent = icon + message;
+  banner.textContent = (type === "success" ? "✓ " : type === "error" ? "✗ " : "") + message;
   document.body.appendChild(banner);
-
-  setTimeout(function () {
-    if (banner.parentNode) {
-      banner.remove();
-    }
-  }, duration);
+  setTimeout(function () { if (banner.parentNode) banner.remove(); }, duration);
 }
 
-/* ============================================================
-   4. Print Helper
-   ============================================================ */
-function printPage() {
-  window.print();
-}
+function printPage() { window.print(); }
 
-/* ============================================================
-   5. Favorites
-   ============================================================ */
-
-/**
- * Toggle favorite status for an item.
- * @param {string} id — unique identifier for the item
- * @param {string} type — category type (e.g. "expression", "scenario")
- * @returns {boolean} new favorite status (true = favorited)
- */
 function toggleFavorite(id, type) {
-  var storageKey = "hearingAid_favorites";
   var favorites = {};
-
-  try {
-    var raw = localStorage.getItem(storageKey);
-    if (raw) {
-      favorites = JSON.parse(raw);
-    }
-  } catch (e) {
-    favorites = {};
-  }
-
+  try { favorites = JSON.parse(localStorage.getItem("hearingAid_favorites")) || {}; }
+  catch (e) { favorites = {}; }
   var typeKey = type || "default";
-  if (!favorites[typeKey]) {
-    favorites[typeKey] = [];
-  }
-
+  if (!Array.isArray(favorites[typeKey])) favorites[typeKey] = [];
   var index = favorites[typeKey].indexOf(id);
-  var isNowFavorited;
-
-  if (index > -1) {
-    // Remove from favorites
-    favorites[typeKey].splice(index, 1);
-    isNowFavorited = false;
-  } else {
-    // Add to favorites
-    favorites[typeKey].push(id);
-    isNowFavorited = true;
-  }
-
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(favorites));
-  } catch (e) {
-    console.warn("保存收藏失败:", e.message);
-  }
-
-  return isNowFavorited;
+  if (index > -1) favorites[typeKey].splice(index, 1);
+  else favorites[typeKey].push(id);
+  try { localStorage.setItem("hearingAid_favorites", JSON.stringify(favorites)); }
+  catch (e) { console.warn("保存收藏失败:", e.message); }
+  return index === -1;
 }
 
-/**
- * Check if an item is favorited.
- * @param {string} id
- * @param {string} type
- * @returns {boolean}
- */
 function isFavorited(id, type) {
   try {
-    var raw = localStorage.getItem("hearingAid_favorites");
-    if (!raw) return false;
-    var favorites = JSON.parse(raw);
-    var typeKey = type || "default";
-    return !!(favorites[typeKey] && favorites[typeKey].indexOf(id) > -1);
-  } catch (e) {
-    return false;
-  }
+    var favorites = JSON.parse(localStorage.getItem("hearingAid_favorites")) || {};
+    var values = favorites[type || "default"] || [];
+    return values.indexOf(id) > -1;
+  } catch (e) { return false; }
 }
 
-/**
- * Update a favorite button's display state.
- * Call this after toggleFavorite to keep UI in sync.
- * @param {HTMLElement} btn — the favorite button element
- * @param {boolean} favorited — current state
- */
 function updateFavButton(btn, favorited) {
-  if (favorited) {
-    btn.classList.add("is-favorited");
-    btn.querySelector(".fav-icon").textContent = "★";
-    btn.querySelector(".fav-text").textContent = "已收藏";
-  } else {
-    btn.classList.remove("is-favorited");
-    btn.querySelector(".fav-icon").textContent = "☆";
-    btn.querySelector(".fav-text").textContent = "收藏";
-  }
+  if (!btn) return;
+  btn.classList.toggle("is-favorited", favorited);
+  var icon = btn.querySelector(".fav-icon");
+  var text = btn.querySelector(".fav-text");
+  if (icon) icon.textContent = favorited ? "★" : "☆";
+  if (text) text.textContent = favorited ? "已收藏" : "收藏";
+  btn.setAttribute("aria-pressed", String(favorited));
 }
 
-/* ============================================================
-   6. Dialog Manager (Focus Trap + ESC close)
-   ============================================================ */
-
-/** @type {HTMLElement|null} element that had focus before dialog opened */
 var dialogReturnFocus = null;
-
-/**
- * Open a dialog by content element ID.
- * @param {string} contentId — ID of the content element to show in dialog
- * @param {HTMLElement} triggerBtn — the button that triggered the dialog
- */
 function openDialog(contentId, triggerBtn) {
   var content = document.getElementById(contentId);
-  if (!content) return;
-
-  // Save return focus target
+  if (!content || document.querySelector(".dialog-overlay")) return;
   dialogReturnFocus = triggerBtn || document.activeElement;
-
-  // Create overlay
   var overlay = document.createElement("div");
   overlay.className = "dialog-overlay";
   overlay.setAttribute("role", "dialog");
   overlay.setAttribute("aria-modal", "true");
   overlay.setAttribute("aria-labelledby", contentId + "-title");
-
-  // Clone content into dialog
   var dialog = document.createElement("div");
   dialog.className = "dialog";
-  dialog.innerHTML =
-    '<button class="dialog-close" aria-label="关闭对话框" type="button">&times;</button>' +
-    '<div class="dialog-inner">' + content.innerHTML + "</div>";
-
+  var close = document.createElement("button");
+  close.className = "dialog-close";
+  close.type = "button";
+  close.setAttribute("aria-label", "关闭对话框");
+  close.textContent = "×";
+  var inner = document.createElement("div");
+  inner.className = "dialog-inner";
+  Array.prototype.slice.call(content.childNodes).forEach(function (node) {
+    inner.appendChild(node.cloneNode(true));
+  });
+  dialog.appendChild(close);
+  dialog.appendChild(inner);
   overlay.appendChild(dialog);
   document.body.appendChild(overlay);
-
-  // Prevent body scroll
   document.body.style.overflow = "hidden";
-
-  // Focus trap
-  var closeBtn = dialog.querySelector(".dialog-close");
-  var focusableElements = dialog.querySelectorAll(
-    'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-  );
-  var firstFocusable = focusableElements[0] || closeBtn;
-  var lastFocusable =
-    focusableElements[focusableElements.length - 1] || closeBtn;
-
-  if (firstFocusable) firstFocusable.focus();
-
-  // ESC to close
-  overlay.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") {
-      e.preventDefault();
-      closeDialog(true);
-    }
-
-    // Focus trap: Tab / Shift+Tab
-    if (e.key === "Tab") {
-      if (focusableElements.length === 0) {
-        e.preventDefault();
-        return;
-      }
-      if (e.shiftKey) {
-        if (document.activeElement === firstFocusable) {
-          e.preventDefault();
-          lastFocusable.focus();
-        }
-      } else {
-        if (document.activeElement === lastFocusable) {
-          e.preventDefault();
-          firstFocusable.focus();
-        }
-      }
+  var focusable = dialog.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+  var first = focusable[0] || close;
+  var last = focusable[focusable.length - 1] || close;
+  first.focus();
+  overlay.addEventListener("keydown", function (event) {
+    if (event.key === "Escape") { event.preventDefault(); closeDialog(true); }
+    if (event.key === "Tab" && focusable.length) {
+      if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
     }
   });
-
-  // Click overlay to close
-  overlay.addEventListener("click", function (e) {
-    if (e.target === overlay) {
-      closeDialog(true);
-    }
-  });
-
-  // Close button click
-  closeBtn.addEventListener("click", function () {
-    closeDialog(true);
-  });
+  overlay.addEventListener("click", function (event) { if (event.target === overlay) closeDialog(true); });
+  close.addEventListener("click", function () { closeDialog(true); });
 }
 
-/**
- * Close the currently open dialog.
- * @param {boolean} returnFocus — whether to return focus to trigger element
- */
 function closeDialog(returnFocus) {
   var overlay = document.querySelector(".dialog-overlay");
   if (!overlay) return;
-
   overlay.remove();
   document.body.style.overflow = "";
-
-  if (returnFocus && dialogReturnFocus) {
-    dialogReturnFocus.focus();
-    dialogReturnFocus = null;
-  }
+  if (returnFocus && dialogReturnFocus) dialogReturnFocus.focus();
+  dialogReturnFocus = null;
 }
 
-/* ============================================================
-   7. Font Size Quick Controls (for index.html quick settings bar)
-   ============================================================ */
 function increaseFontSize() {
-  var current = getSetting("fontSize", 18);
-  var sizes = [16, 18];
-  var idx = sizes.indexOf(current);
-  if (idx < sizes.length - 1) {
-    setFontSize(sizes[idx + 1]);
-  }
+  var sizes = (typeof FONT_SIZES !== "undefined") ? FONT_SIZES : [16, 18, 20, 22, 24];
+  var current = Number(getSetting("fontSize", 18));
+  var index = sizes.indexOf(current);
+  if (index < 0) index = sizes.indexOf(18);
+  if (index < sizes.length - 1) setFontSize(sizes[index + 1]);
   updateQuickFontLabel();
 }
 
 function decreaseFontSize() {
-  var current = getSetting("fontSize", 18);
-  var sizes = [16, 18];
-  var idx = sizes.indexOf(current);
-  if (idx > 0) {
-    setFontSize(sizes[idx - 1]);
-  }
+  var sizes = (typeof FONT_SIZES !== "undefined") ? FONT_SIZES : [16, 18, 20, 22, 24];
+  var current = Number(getSetting("fontSize", 18));
+  var index = sizes.indexOf(current);
+  if (index < 0) index = sizes.indexOf(18);
+  if (index > 0) setFontSize(sizes[index - 1]);
   updateQuickFontLabel();
 }
 
-function resetFontSize() {
-  setFontSize(18);
-  updateQuickFontLabel();
-}
-
+function resetFontSize() { setFontSize(18); updateQuickFontLabel(); }
 function updateQuickFontLabel() {
   var label = document.getElementById("quick-font-label");
-  if (label) {
-    label.textContent = "字体 " + getSetting("fontSize", 18) + "px";
-  }
+  if (label) label.textContent = getSetting("fontSize", 18) + "px";
+  var decrease = document.getElementById("font-decrease");
+  var increase = document.getElementById("font-increase");
+  var sizes = (typeof FONT_SIZES !== "undefined") ? FONT_SIZES : [16, 18, 20, 22, 24];
+  var current = Number(getSetting("fontSize", 18));
+  if (decrease) decrease.disabled = current <= sizes[0];
+  if (increase) increase.disabled = current >= sizes[sizes.length - 1];
 }
 
-/* ============================================================
-   8. Entrance Animations (Intersection Observer)
-   ============================================================ */
 function initEntranceAnimations() {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-  var observer = new IntersectionObserver(function(entries) {
-    entries.forEach(function(entry) {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('animate-in');
-        observer.unobserve(entry.target);
-      }
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) { entry.target.classList.add("animate-in"); observer.unobserve(entry.target); }
     });
-  }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
-
-  document.querySelectorAll('.card, .feature-card, .placeholder-section, .quick-settings')
-    .forEach(function(el) { observer.observe(el); });
+  }, { threshold: 0.1, rootMargin: "0px 0px -30px 0px" });
+  document.querySelectorAll(".card, .feature-card, .quick-settings").forEach(function (el) { observer.observe(el); });
 }
 
-/* ============================================================
-   9. Initialize Everything on DOM Ready
-   ============================================================ */
 function initApp() {
   initNavToggle();
   initActiveNav();
   updateQuickFontLabel();
   initEntranceAnimations();
 }
-
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initApp);
-} else {
-  initApp();
-}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initApp);
+else initApp();
