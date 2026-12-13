@@ -3,68 +3,100 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>快速沟通 — 声桥</title>
-  <meta name="description" content="语音字幕、面对面短语和文字朗读，随时切换。">
+  <title>对话 — 声桥</title>
+  <meta name="description" content="对方说的话变成字幕留在屏幕上，你打字回给他看。">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/video-call.css">
 </head>
 <body class="vc-page">
-  <a href="#main-content" class="sr-only skip-link">跳转到主要内容</a>
-  <a class="vc-back" href="communicate.html" aria-label="返回沟通">← 返回</a>
+  <a href="#vc-main" class="sr-only skip-link">跳转到主要内容</a>
 
-  <main id="main-content" tabindex="-1">
-    <section id="tab-call" class="vc-tab-panel is-active" role="tabpanel" aria-labelledby="tab-btn-call">
-      <div class="vc-video-bg" aria-hidden="true"><div class="vc-video-placeholder">💬</div></div>
-      <div class="vc-call-intro" id="call-intro">
-        <h1>通话字幕</h1>
-        <p>点下面的麦克风，让对方直接说，字会一句一句出现在屏幕上。</p>
-        <p class="vc-call-note">需要网络、麦克风权限和支持语音识别的浏览器。这一页不会真的拨号或建立视频连接。</p>
+  <div class="vc-shell">
+    <header class="vc-top">
+      <a class="vc-back" href="communicate.html" aria-label="返回沟通">← 返回</a>
+      <div class="vc-top-actions">
+        <button class="vc-top-btn" id="btn-phrases" type="button" aria-haspopup="dialog" aria-controls="panel-phrases">短语</button>
+        <button class="vc-top-btn vc-top-btn--danger" id="btn-emergency" type="button" aria-haspopup="dialog" aria-controls="sheet-emergency">紧急求助</button>
       </div>
-    </section>
+    </header>
 
-    <section id="tab-face" class="vc-tab-panel" role="tabpanel" aria-labelledby="tab-btn-face">
-      <div class="vc-face-panel">
+    <main id="vc-main" class="vc-main" tabindex="-1">
+      <section class="vc-dialog" aria-label="对话">
+        <div class="vc-cap-log" id="caption-list" role="log" aria-live="polite" aria-relevant="additions">
+          <p class="vc-cap-hint" id="caption-hint">点下面的「收听」，对方说的话会一句一句留在这里，可以往回翻。</p>
+        </div>
+      </section>
+    </main>
+
+    <div class="vc-reply">
+      <div class="vc-control-bar" id="control-bar">
+        <button class="vc-ctrl-btn" id="btn-mic" aria-label="开始收听" aria-pressed="false" type="button">🎤</button>
+        <span class="vc-mic-label" id="mic-label">收听</span>
+        <div class="vc-cap-actions">
+          <button class="vc-minor-btn" id="btn-copy" type="button">复制</button>
+          <button class="vc-minor-btn" id="btn-export" type="button">导出</button>
+          <button class="vc-minor-btn" id="btn-clear-log" type="button">清空</button>
+        </div>
+      </div>
+      <form class="vc-reply-form" id="reply-form" autocomplete="off">
+        <label class="sr-only" for="reply-input">我要回话</label>
+        <input class="vc-reply-input" id="reply-input" type="text" maxlength="120" placeholder="我要回话，打完按发送">
+        <button class="vc-reply-send" id="reply-send" type="submit">发送</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="vc-panel" id="panel-phrases" role="dialog" aria-modal="true" aria-labelledby="phrases-title" hidden>
+    <div class="vc-panel-head">
+      <button class="vc-panel-back" id="phrases-close" type="button">← 返回对话</button>
+      <h1 class="vc-panel-title" id="phrases-title">短语</h1>
+    </div>
+    <div class="vc-panel-body">
+      <div class="vc-face-toolbar">
+        <input type="search" class="vc-face-search" id="face-search" placeholder="找一句话..." aria-label="搜索短语" autocomplete="off">
+        <button class="vc-speaker-btn" id="btn-speaker" type="button" aria-pressed="true" aria-label="关闭语音朗读">朗读开</button>
+        <span class="vc-face-count" id="face-count" aria-live="polite">共 0 条</span>
+      </div>
+      <div class="vc-face-layout">
         <nav class="vc-face-sidebar" id="face-sidebar" aria-label="短语分类"></nav>
-        <div class="vc-face-main">
-          <div class="vc-face-toolbar">
-            <input type="search" class="vc-face-search" id="face-search" placeholder="找一句话..." aria-label="搜索短语" autocomplete="off">
-            <button class="vc-speaker-btn" id="btn-speaker" type="button" aria-pressed="true" aria-label="关闭语音朗读">朗读开</button>
-            <span class="vc-face-count" id="face-count" aria-live="polite">共 0 条</span>
-          </div>
-          <h1 class="sr-only">面对面短语</h1>
-          <div class="vc-face-card-list" id="face-card-list" aria-label="短语列表"></div>
-        </div>
-      </div>
-    </section>
-
-    <div class="vc-subtitle-capsule" id="subtitle-capsule" tabindex="-1" aria-live="polite" aria-atomic="true">点麦克风开始识别</div>
-
-    <div class="vc-control-bar" id="control-bar">
-      <button class="vc-ctrl-btn" id="btn-mic" aria-label="开始聆听" title="开始或停止语音识别" type="button">🎤</button>
-      <span class="vc-mic-label" id="mic-label">开始识别</span>
-    </div>
-
-    <nav class="vc-tab-bar" role="tablist" aria-label="沟通方式">
-      <button class="vc-tab-btn is-active" id="tab-btn-call" role="tab" aria-selected="true" aria-controls="tab-call" data-tab="call" type="button">通话字幕</button>
-      <button class="vc-tab-btn" id="tab-btn-face" role="tab" aria-selected="false" aria-controls="tab-face" data-tab="face" tabindex="-1" type="button">面对面短语</button>
-    </nav>
-
-    <div class="vc-dialog-overlay is-hidden" id="custom-dialog" role="dialog" aria-modal="true" aria-labelledby="custom-dialog-title">
-      <div class="vc-dialog-card">
-        <h2 class="vc-dialog-title" id="custom-dialog-title">加一句自己的话</h2>
-        <label class="sr-only" for="custom-input">短语内容</label>
-        <textarea class="vc-dialog-input" id="custom-input" rows="3" placeholder="想说什么就写什么" maxlength="200"></textarea>
-        <div class="vc-dialog-actions">
-          <button class="vc-dialog-btn" id="custom-cancel" type="button">取消</button>
-          <button class="vc-dialog-btn is-confirm" id="custom-save" type="button" disabled>保存</button>
-        </div>
+        <div class="vc-face-card-list" id="face-card-list" aria-label="短语列表"></div>
       </div>
     </div>
-  </main>
+  </div>
+
+  <div class="vc-board" id="board" role="dialog" aria-modal="true" aria-label="给对方看" hidden>
+    <div class="vc-board-text" id="board-text"></div>
+    <div class="vc-board-actions">
+      <button class="vc-board-btn" id="board-copy" type="button">复制这句话</button>
+      <button class="vc-board-btn" id="board-close" type="button">收起</button>
+    </div>
+  </div>
+
+  <div class="vc-sheet" id="sheet-emergency" role="dialog" aria-modal="true" aria-labelledby="emergency-title" hidden>
+    <div class="vc-sheet-card">
+      <h2 class="vc-sheet-title" id="emergency-title">紧急求助</h2>
+      <p class="vc-sheet-note">点一句话念出来，或点「大屏」把这句话放大给对方看。</p>
+      <div class="vc-emergency-list" id="emergency-list"></div>
+      <button class="vc-sheet-close" id="emergency-close" type="button">收起</button>
+    </div>
+  </div>
+
+  <div class="vc-dialog-overlay is-hidden" id="custom-dialog" role="dialog" aria-modal="true" aria-labelledby="custom-dialog-title">
+    <div class="vc-dialog-card">
+      <h2 class="vc-dialog-title" id="custom-dialog-title">加一句自己的话</h2>
+      <label class="sr-only" for="custom-input">短语内容</label>
+      <textarea class="vc-dialog-input" id="custom-input" rows="3" placeholder="想说什么就写什么" maxlength="200"></textarea>
+      <div class="vc-dialog-actions">
+        <button class="vc-dialog-btn" id="custom-cancel" type="button">取消</button>
+        <button class="vc-dialog-btn is-confirm" id="custom-save" type="button" disabled>保存</button>
+      </div>
+    </div>
+  </div>
 
   <script src="../js/settings.js" defer></script>
+  <script src="../js/app.js" defer></script>
   <script src="../js/phrases.js" defer></script>
   <script src="../js/speech-recognition.js" defer></script>
   <script src="../js/video-call.js" defer></script>
