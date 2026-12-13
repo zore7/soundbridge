@@ -42,7 +42,7 @@ js/guides.js         场景指南数据与渲染
 pages/               功能页面与旧地址兼容跳转
 ```
 
-旧地址 `expressions.html`、`scenarios.html` 已合并到短语库；`policy.html` 合并到支持与权益；`preference-card.html` 合并到设置。保留跳转以兼容已有链接。
+旧地址 `expressions.html`、`scenarios.html` 已合并到短语库；`policy.html` 合并到求助；`preference-card.html` 合并到设置。保留跳转以兼容已有链接。
 
 ## 设计规范
 
