@@ -3,53 +3,105 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>沟通帮助 — 听障沟通与办事支持平台</title>
-  <meta name="description" content="实时语音字幕、面对面常用短语和文字朗读，选择适合你的沟通方式。">
+  <title>沟通 — 声桥</title>
+  <meta name="description" content="语音字幕、面对面短语和文字朗读，选一种适合当下场合的沟通方式。">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/style.css">
 </head>
 <body>
   <a href="#main-content" class="sr-only skip-link">跳转到主要内容</a>
-  <header class="site-header"><div class="container">
-    <div class="site-title"><a href="../index.html">听障沟通与办事支持平台</a></div>
-    <button class="nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="打开导航菜单" type="button"><span class="nav-icon" aria-hidden="true"></span></button>
-    <nav class="site-nav" id="main-nav" aria-label="主导航"><ul>
-      <li><a href="../index.html">首页</a></li><li><a href="communicate.html">沟通帮助</a></li><li><a href="tasks.html">办事指南</a></li><li><a href="support.html">支持与权益</a></li><li><a href="for-others.html">给身边人</a></li><li><a href="settings.html">我的</a></li>
-    </ul></nav>
-  </div></header>
-  <main id="main-content" class="site-main" tabindex="-1"><div class="container">
-    <h1 class="page-title">我需要沟通帮助</h1>
-    <p class="page-subtitle">先选择场景，进入后可随时在「通话字幕」和「面对面短语」之间切换。</p>
-    <div class="card-grid">
-      <a href="video-call.html" class="feature-card">
-        <span class="card-icon-circle icon-warm" aria-hidden="true">💬</span>
-        <span class="card-title">通话字幕</span>
-        <span class="card-desc">把对方说话实时转成文字。适合支持语音识别的浏览器，需要网络与麦克风权限。</span>
-        <span class="card-arrow">开始识别</span>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="site-title" href="../index.html" aria-label="声桥 首页">
+        <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+          <rect width="32" height="32" rx="8" fill="#0E5A52"/>
+          <path d="M9 20.5c0-4 3.2-6.5 7-6.5s7 2.5 7 6.5" fill="none" stroke="#FAF8F4" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="16" cy="21" r="1.8" fill="#FAF8F4"/>
+        </svg>
+        <span>声桥</span>
+        <span class="brand-tag">听障沟通与办事支持</span>
       </a>
-      <a href="video-call.html#face" class="feature-card">
-        <span class="card-icon-circle icon-mint" aria-hidden="true">🤝</span>
-        <span class="card-title">面对面常用短语</span>
-        <span class="card-desc">按场景浏览 220 条短语，搜索、添加自己的话，点击即可朗读给对方听。</span>
-        <span class="card-arrow">打开短语库</span>
-      </a>
-      <button class="feature-card feature-card-button" type="button" onclick="showBanner('电话实时转写受浏览器与电话系统限制，目前可先使用文字短信或面对面短语。', 'info', 5000)">
-        <span class="card-icon-circle icon-sky" aria-hidden="true">📞</span>
-        <span class="card-title">电话沟通</span>
-        <span class="card-desc">当前提供电话沟通常用文字；系统级实时电话转写仍在评估，不会伪装成已可用。</span>
-        <span class="card-arrow">查看说明</span>
-      </button>
-      <a href="settings.html#preference-card" class="feature-card">
-        <span class="card-icon-circle icon-peach" aria-hidden="true">🪪</span>
-        <span class="card-title">我的沟通偏好卡</span>
-        <span class="card-desc">把“请写字”“请面对我”等需求生成一张可展示、可打印的卡片。</span>
-        <span class="card-arrow">生成卡片</span>
-      </a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="打开导航菜单" type="button"><span class="nav-icon" aria-hidden="true"></span></button>
+      <nav class="site-nav" id="main-nav" aria-label="主导航">
+        <ul>
+          <li><a href="../index.html">首页</a></li>
+          <li><a href="communicate.html">沟通</a></li>
+          <li><a href="tasks.html">办事</a></li>
+          <li><a href="support.html">支持与权益</a></li>
+          <li><a href="for-others.html">给身边人</a></li>
+          <li><a href="settings.html">我的</a></li>
+        </ul>
+      </nav>
     </div>
-    <div class="disclaimer-banner" style="margin-top:var(--space-xl)"><strong>隐私提示</strong>语音字幕能力由当前浏览器提供，识别服务及数据处理方式取决于浏览器。敏感对话请先确认环境；短语与设置只保存在本机。</div>
-  </div></main>
-  <footer class="site-footer"><div class="container"><p>不收集个人信息，数据仅保存在浏览器本地。</p><p><a href="settings.html">调整字体与行距</a></p></div></footer>
-  <script src="../js/settings.js" defer></script><script src="../js/app.js" defer></script>
+  </header>
+
+  <main id="main-content" class="site-main" tabindex="-1">
+    <div class="container">
+      <div class="page-head">
+        <nav class="breadcrumbs" aria-label="面包屑">
+          <a href="../index.html">首页</a><span aria-hidden="true">/</span><span>沟通</span>
+        </nav>
+        <h1 class="page-title">沟通</h1>
+        <p class="page-subtitle">看场合选一种方式。字幕和短语在同一个页面里，随时可以切换。</p>
+      </div>
+
+      <div class="index-list">
+        <a class="index-row" href="video-call.html">
+          <span class="index-num" aria-hidden="true">01</span>
+          <span>
+            <span class="index-title">通话字幕</span>
+            <span class="index-desc" style="display:block">对方说话，屏幕上出字。适合面对面、窗口、诊室这类安静场合。需要麦克风权限和网络。</span>
+          </span>
+          <span class="index-arrow" aria-hidden="true">→</span>
+        </a>
+
+        <a class="index-row" href="video-call.html#face">
+          <span class="index-num" aria-hidden="true">02</span>
+          <span>
+            <span class="index-title">面对面短语</span>
+            <span class="index-desc" style="display:block">220 句常用话，按场景分类。点一下就念出来，也可以加自己的话。</span>
+          </span>
+          <span class="index-arrow" aria-hidden="true">→</span>
+        </a>
+
+        <button class="index-row" type="button" onclick="showBanner('电话实时转写目前做不了，可以先用短信，或者用面对面短语。', 'info', 5000)">
+          <span class="index-num" aria-hidden="true">03</span>
+          <span>
+            <span class="index-title">打电话</span>
+            <span class="index-desc" style="display:block">系统级电话转写还没有可靠方案，这里不放看起来能用、其实不能用的按钮。</span>
+          </span>
+          <span class="index-arrow" aria-hidden="true">→</span>
+        </button>
+
+        <a class="index-row" href="settings.html#preference-card">
+          <span class="index-num" aria-hidden="true">04</span>
+          <span>
+            <span class="index-title">沟通偏好卡</span>
+            <span class="index-desc" style="display:block">把「请写字」「请面对我」这些话做成一张卡，可以给对方看，也可以打印出来。</span>
+          </span>
+          <span class="index-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="disclaimer-banner">
+        <strong>关于隐私</strong>
+        语音识别由你的浏览器提供，识别过程和数据处理方式取决于浏览器本身。涉及病情、证件、金额的对话，先确认周围环境安全。短语和设置只保存在本机。
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>不收集个人信息，数据只保存在你的浏览器。</p>
+      <ul class="footer-links">
+        <li><a href="settings.html">显示设置</a></li>
+        <li><a href="https://github.com/zore7/soundbridge/issues" target="_blank" rel="noopener noreferrer">提建议</a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <script src="../js/settings.js" defer></script>
+  <script src="../js/app.js" defer></script>
 </body>
 </html>
