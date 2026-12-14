@@ -350,45 +350,7 @@
   animation: fade-in var(--duration-base) var(--ease);
 }
 
-/* ---------- Big-text board (hand the screen to the other person) ---------- */
-.vc-board {
-  position: fixed;
-  inset: 0;
-  z-index: 120;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2xl);
-  padding: var(--space-2xl);
-  background: var(--ink);
-  color: #fff;
-  text-align: center;
-}
-.vc-board[hidden] { display: none; }
-
-.vc-board-text {
-  max-width: 20ch;
-  font-size: clamp(2rem, 9vw, 4.5rem);
-  font-weight: 600;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-}
-
-.vc-board-actions { display: flex; flex-wrap: wrap; gap: var(--space-lg); }
-
-.vc-board-btn {
-  min-height: var(--tap-min);
-  padding: 0 var(--space-xl);
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: #fff;
-  font-size: 0.95rem;
-  cursor: pointer;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast);
-}
-.vc-board-btn:hover { background: rgba(255, 255, 255, 0.12); border-color: #fff; }
+/* Big-text board styles live in css/board.css (shared with the emergency page). */
 
 /* ---------- Narrow screens ---------- */
 @media (max-width: 860px) {
@@ -432,8 +394,6 @@
   .vc-minor-btn { min-height: 40px; flex: 0 0 auto; padding: 0 var(--space-md); }
   .vc-reply-input { min-height: 72px; }
   .vc-reply-send { min-height: 40px; }
-
-  .vc-board-text { font-size: clamp(1.6rem, 7vw, 3rem); }
 }
 
 @media (prefers-reduced-motion: reduce) {
