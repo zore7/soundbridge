@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/video-call.css">
+  <link rel="stylesheet" href="../css/board.css">
 </head>
 <body class="vc-page">
   <a href="#vc-main" class="sr-only skip-link">跳转到主要内容</a>
@@ -50,7 +51,7 @@
           <p class="vc-say-hint">把想说的话打出来，按「给对方看」，整屏放大给对方。</p>
           <form class="vc-reply-form" id="reply-form" autocomplete="off">
             <label class="sr-only" for="reply-input">我要说的话</label>
-            <textarea class="vc-reply-input" id="reply-input" rows="4" maxlength="120" placeholder="想说什么就写什么"></textarea>
+            <textarea class="vc-reply-input" id="reply-input" rows="4" maxlength="500" placeholder="想说什么就写什么"></textarea>
             <button class="vc-reply-send" id="reply-send" type="submit">给对方看</button>
           </form>
           <p class="vc-say-hint vc-say-hint--small">想说的话多了，可以到「常用话」里点现成的句子。</p>
@@ -60,10 +61,12 @@
   </div>
 
   <div class="vc-board" id="board" role="dialog" aria-modal="true" aria-label="给对方看" hidden>
-    <div class="vc-board-text" id="board-text"></div>
-    <div class="vc-board-actions">
-      <button class="vc-board-btn" id="board-copy" type="button">复制这句话</button>
-      <button class="vc-board-btn" id="board-close" type="button">收起</button>
+    <div class="vc-board-inner">
+      <div class="vc-board-text" id="board-text"></div>
+      <div class="vc-board-actions">
+        <button class="vc-board-btn" id="board-copy" type="button">复制这句话</button>
+        <button class="vc-board-btn" id="board-close" type="button">收起</button>
+      </div>
     </div>
   </div>
 

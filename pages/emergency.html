@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/phrases.css">
+  <link rel="stylesheet" href="../css/board.css">
 </head>
 <body class="pb-page">
   <a href="#main-content" class="sr-only skip-link">跳转到主要内容</a>
@@ -84,10 +85,12 @@
   </footer>
 
   <div class="vc-board" id="board" role="dialog" aria-modal="true" aria-label="给对方看" hidden>
-    <div class="vc-board-text" id="board-text"></div>
-    <div class="vc-board-actions">
-      <button class="vc-board-btn" id="board-copy" type="button">复制这句话</button>
-      <button class="vc-board-btn" id="board-close" type="button">收起</button>
+    <div class="vc-board-inner">
+      <div class="vc-board-text" id="board-text"></div>
+      <div class="vc-board-actions">
+        <button class="vc-board-btn" id="board-copy" type="button">复制这句话</button>
+        <button class="vc-board-btn" id="board-close" type="button">收起</button>
+      </div>
     </div>
   </div>
 

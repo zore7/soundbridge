@@ -1,0 +1,80 @@
+/* ---------- Big-text board (hand the screen to the other person) ----------
+   Shared by the conversation page and the emergency page.
+   On a portrait phone the content is rotated 90deg so the text runs along
+   the long edge: turn the phone sideways and it reads normally. */
+
+.vc-board {
+  position: fixed;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 120;
+  background: var(--ink);
+  color: #fff;
+}
+.vc-board[hidden] { display: none; }
+
+.vc-board-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2xl);
+  width: 100%;
+  height: 100%;
+  padding: var(--space-2xl);
+  text-align: center;
+}
+
+.vc-board-text {
+  max-width: 24ch;
+  max-height: 72%;
+  overflow-y: auto;
+  font-size: clamp(2rem, 9vw, 4.5rem);
+  font-weight: 600;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.vc-board-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-lg); }
+
+.vc-board-btn {
+  min-height: var(--tap-min);
+  padding: 0 var(--space-xl);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: #fff;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+.vc-board-btn:hover { background: rgba(255, 255, 255, 0.12); border-color: #fff; }
+
+/* Portrait: rotate the whole board content onto the long edge. */
+@media (orientation: portrait) {
+  .vc-board-inner {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100vh;
+    height: 100vw;
+    width: 100dvh;
+    height: 100dvw;
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+  .vc-board-text {
+    max-width: 26ch;
+    font-size: clamp(2rem, 8vh, 5rem);
+    font-size: clamp(2rem, 8dvh, 5rem);
+  }
+}
+
+/* Short landscape screens: keep the text from overflowing vertically. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .vc-board-inner { gap: var(--space-lg); padding: var(--space-lg); }
+  .vc-board-text { font-size: clamp(1.6rem, 10vh, 3rem); }
+}
