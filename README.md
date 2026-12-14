@@ -4,9 +4,10 @@
 
 ## 直接使用
 
-- `index.html`：首页与快速沟通入口
-- `pages/video-call.html#speech`：语音识别字幕（能力取决于浏览器）
-- `pages/video-call.html#face`：分类短语、自定义短语、朗读与复制
+- `index.html`：首页与快捷入口
+- `pages/video-call.html`：听对方说（语音识别字幕，能力取决于浏览器）
+- `pages/phrases.html`：常用话（分类短语、自定义短语、朗读与收藏）
+- `pages/emergency.html`：紧急求助句子与大屏显示
 - `pages/tasks.html`：就医、政务、就业、学习场景指南
 - `pages/support.html#rights`：支持资源与政策权益核实方法
 - `pages/for-others.html`：面向家属、同事和服务人员的沟通建议
@@ -32,17 +33,19 @@ python -m http.server 8000
 ```text
 index.html
 404.html
-css/                 视觉变量、主样式与沟通页样式
+css/                 视觉变量、主样式、对话页、短语页与场景卡片样式
 js/app.js            导航、提示、通用增强
 js/settings.js       跨页面显示设置与沟通偏好卡
 js/phrases.js        分类短语库
-js/video-call.js     字幕、短语与自定义短语交互
+js/phrase-board.js   常用话页面的便签卡片逻辑
+js/emergency-page.js 紧急求助页面逻辑
+js/video-call.js     字幕与打字回话交互
 js/speech-recognition.js  Web Speech API 适配
 js/guides.js         场景指南数据与渲染
 pages/               功能页面与旧地址兼容跳转
 ```
 
-旧地址 `expressions.html`、`scenarios.html` 已合并到短语库；`policy.html` 合并到求助；`preference-card.html` 合并到设置。保留跳转以兼容已有链接。
+旧地址 `expressions.html` 已跳转到 `phrases.html`；`scenarios.html` 已合并到短语库；`policy.html` 合并到求助；`preference-card.html` 合并到设置。保留跳转以兼容已有链接。
 
 ## 设计规范
 
@@ -50,5 +53,5 @@ pages/               功能页面与旧地址兼容跳转
 - **一套字**：中文走系统字体栈，拉丁字符用自托管 Jakarta；全站字号跟随用户设置（16–24px）。
 - **一套间距**：4/8/12/16/24/32/48/64，容器 1040px，正文列宽 62–68ch。
 - **一套动效**：统一 `cubic-bezier(0.4, 0, 0.2, 1)`，只用 120/180/240ms 三档；尊重 `prefers-reduced-motion`。
-- **模块即行**：首页、沟通、办事都用同一种「编号 + 标题 + 一句话 + 箭头」的列表行，不再混用卡片和网格。
+- **模块即行**：沟通页五个入口各去各的页面，同一个功能只出现在一个地方。
 - **一屏一个主按钮**：主操作用实心青色，次要操作描边，危险操作单独红色。
