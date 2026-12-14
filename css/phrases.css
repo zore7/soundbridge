@@ -1,0 +1,267 @@
+/* 常用话 — sticky-note cards. One note per line, stacked with a slight tilt. */
+
+.pb-page { background: var(--paper); }
+
+.pb-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+
+.pb-search {
+  flex: 1 1 200px;
+  min-width: 0;
+  min-height: var(--tap-min);
+  padding: 0 var(--space-lg);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font: inherit;
+  font-size: 0.98rem;
+  color: var(--ink);
+}
+.pb-search::placeholder { color: var(--ink-3); }
+.pb-search:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+
+.pb-speaker-btn {
+  min-height: var(--tap-min);
+  padding: 0 var(--space-lg);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), color var(--transition-fast);
+}
+.pb-speaker-btn:hover { border-color: var(--ink-3); color: var(--ink); }
+.pb-speaker-btn[aria-pressed="false"] { color: var(--ink-3); }
+
+.pb-count {
+  font-size: 0.85rem;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Category chips ---------- */
+.pb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-xl);
+}
+
+.pb-chip {
+  min-height: 40px;
+  padding: var(--space-xs) var(--space-md);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 0.9rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), color var(--transition-fast),
+              background-color var(--transition-fast);
+}
+.pb-chip:hover { border-color: var(--ink-3); color: var(--ink); }
+.pb-chip.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* ---------- Note stack ---------- */
+.pb-note-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: var(--space-xl);
+}
+
+.pb-note {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-sm);
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: 0 1px 0 rgba(22, 25, 28, 0.06), 0 6px 14px rgba(22, 25, 28, 0.04);
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast),
+              border-color var(--transition-fast);
+}
+.pb-note:hover {
+  transform: rotate(0deg) translateY(-1px);
+  border-color: var(--accent);
+  box-shadow: 0 8px 20px rgba(22, 25, 28, 0.08);
+}
+.pb-note.is-speaking { border-color: var(--accent); background: var(--accent-wash); }
+
+/* The sheet behind, peeking out at the bottom. */
+.pb-note::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: -5px;
+  height: 6px;
+  border: 1px solid var(--line);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  background: var(--surface-sunk);
+  z-index: -1;
+}
+
+.pb-note-text {
+  flex: 1 1 auto;
+  min-height: var(--tap-min);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  line-height: var(--line-height-base);
+  text-align: left;
+  cursor: pointer;
+}
+.pb-note-text:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+.pb-note-side {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  flex: 0 0 auto;
+}
+
+.pb-note-fav {
+  width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-3);
+  font-size: 1.1rem;
+  cursor: pointer;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+.pb-note-fav:hover { color: var(--accent); background: var(--accent-wash); }
+.pb-note-fav[aria-pressed="true"] { color: var(--accent); }
+
+.pb-note-del {
+  padding: 0 var(--space-sm);
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink-3);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+.pb-note-del:hover { color: var(--danger); background: var(--danger-wash, #FBEDEC); }
+
+.pb-empty {
+  padding: var(--space-2xl) 0;
+  color: var(--ink-3);
+  font-size: 0.95rem;
+}
+
+.pb-add {
+  width: 100%;
+  min-height: var(--tap-min);
+  padding: var(--space-md);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 1rem;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color var(--transition-fast), color var(--transition-fast);
+}
+.pb-add:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ---------- Custom phrase dialog ---------- */
+.pb-dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-xl);
+  background: var(--color-overlay);
+}
+.pb-dialog-overlay.is-hidden { display: none; }
+
+.pb-dialog-card {
+  width: 100%;
+  max-width: 460px;
+  padding: var(--space-2xl);
+  background: var(--paper);
+  border-radius: var(--radius-lg);
+}
+.pb-dialog-title { font-size: 1.2rem; margin-bottom: var(--space-lg); }
+
+.pb-dialog-input {
+  width: 100%;
+  padding: var(--space-md) var(--space-lg);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font: inherit;
+  font-size: 0.98rem;
+  line-height: var(--line-height-base);
+  color: var(--ink);
+  resize: vertical;
+}
+.pb-dialog-input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+
+.pb-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-lg);
+  margin-top: var(--space-2xl);
+}
+
+.pb-dialog-btn {
+  min-height: var(--tap-min);
+  padding: 0 var(--space-xl);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pb-dialog-btn.is-confirm {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.pb-dialog-btn.is-confirm:disabled { opacity: 0.45; cursor: not-allowed; }
+
+@media (max-width: 860px) {
+  .pb-note { padding: var(--space-sm) var(--space-md); }
+  .pb-note-text { font-size: 0.98rem; }
+  .pb-note-fav { width: 40px; min-height: 40px; }
+}
