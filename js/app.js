@@ -106,8 +106,11 @@ function sbPickVoice(voices) {
 var SB_SPEAK_DELAY_MS = 150;
 var sbSpeakTimer = null;
 var sbPendingDone = null;
+var sbPendingRequest = null;
 function sbClearPendingSpeak() {
   if (sbSpeakTimer) { clearTimeout(sbSpeakTimer); sbSpeakTimer = null; }
+  /* 预热链也要一并作废：被覆盖的请求不能在预热结束后又开口。 */
+  if (sbPendingRequest) { sbPendingRequest.cancelled = true; sbPendingRequest = null; }
   var done = sbPendingDone;
   sbPendingDone = null;
   if (done) done();
@@ -118,28 +121,39 @@ function sbCancelSpeech() {
   sbUtterance = null;
   if (window.speechSynthesis) window.speechSynthesis.cancel();
 }
-/* delayMs 可选：个别入口（如「我要说」刚停识别）需要更长等待时传入，
-   不传则用统一的 150ms，其他入口行为不变。 */
-function sbSpeakText(text, enabled, onDone, delayMs) {
+/* delayMs 可选：个别入口需要更长等待时传入，不传则用统一的 150ms。
+   options.warmup 仅「我要说」使用：真实路径下引擎/音频路由冷启动会
+   截断首字半个音，事前延迟盖不住。先无声朗读「。」唤醒引擎，
+   再朗读带前导「。」的正文（前导停顿不发音，大屏仍显示原文），
+   两道保险叠加；其他入口不传 options，行为不变。 */
+function sbSpeakText(text, enabled, onDone, delayMs, options) {
   if (!text) return "empty";
   if (enabled === false) return "disabled";
   if (!sbTtsSupported()) return "unsupported";
   var synth = window.speechSynthesis;
+  var warmup = !!(options && options.warmup);
   /* 新请求覆盖延迟中的旧请求；旧的 onDone 先回调，界面状态不残留。 */
   sbClearPendingSpeak();
   /* iOS Safari：紧跟 cancel() 的 speak() 会被丢弃，所以只在真的在朗读时才取消。 */
   if (synth.speaking || synth.pending) synth.cancel();
-  var utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = "zh-CN";
-  utterance.rate = sbSpeechRate();
-  utterance.pitch = 1;
   var voice = null;
   try { voice = sbPickVoice(synth.getVoices()); } catch (e) { voice = null; }
-  if (voice) utterance.voice = voice;
+  var makeUtterance = function (utterText, volume) {
+    var u = new SpeechSynthesisUtterance(utterText);
+    u.lang = "zh-CN";
+    u.rate = sbSpeechRate();
+    u.pitch = 1;
+    if (volume !== undefined) u.volume = volume;
+    if (voice) u.voice = voice;
+    return u;
+  };
+  var utterance = makeUtterance(warmup ? "。" + text : text);
+  var request = { cancelled: false };
   var finished = false;
   var finish = function () {
     if (finished) return;
     finished = true;
+    if (sbPendingRequest === request) sbPendingRequest = null;
     if (sbUtterance === utterance) sbUtterance = null;
     if (onDone) onDone();
   };
@@ -147,14 +161,41 @@ function sbSpeakText(text, enabled, onDone, delayMs) {
   utterance.onerror = finish;
   sbUtterance = utterance;
   sbPendingDone = finish;
-  sbSpeakTimer = setTimeout(function () {
-    sbSpeakTimer = null;
-    sbPendingDone = null;
+  sbPendingRequest = request;
+  var speakMain = function () {
+    if (request.cancelled || finished) return;
     try {
       /* paused 状态下 speak 会被吞，先恢复。 */
       if (synth.paused) synth.resume();
       synth.speak(utterance);
     } catch (e) { finish(); }
+  };
+  sbSpeakTimer = setTimeout(function () {
+    sbSpeakTimer = null;
+    if (request.cancelled) return;
+    if (!warmup) {
+      sbPendingDone = null;
+      speakMain();
+      return;
+    }
+    /* 无声预热：唤醒引擎与音频路由；onend 不来时 400ms 超时兜底，
+       直接读正文，避免界面一直卡在「正在朗读…」。 */
+    var warmed = false;
+    var goMain = function () {
+      if (warmed || request.cancelled) return;
+      warmed = true;
+      if (sbSpeakTimer) { clearTimeout(sbSpeakTimer); sbSpeakTimer = null; }
+      sbPendingDone = null;
+      speakMain();
+    };
+    var warm = makeUtterance("。", 0);
+    warm.onend = goMain;
+    warm.onerror = goMain;
+    sbSpeakTimer = setTimeout(goMain, 400);
+    try {
+      if (synth.paused) synth.resume();
+      synth.speak(warm);
+    } catch (e) { goMain(); }
   }, (typeof delayMs === "number" && isFinite(delayMs) && delayMs >= 0)
     ? Math.min(delayMs, 1000) : SB_SPEAK_DELAY_MS);
   return "spoken";

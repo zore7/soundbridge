@@ -34,9 +34,10 @@ function saveCaptionLog(list) {
 function ttsSupported() {
   return typeof sbTtsSupported === "function" && sbTtsSupported();
 }
-function speakText(text, delayMs) {
+function speakText(text, delayMs, warmup) {
   if (typeof sbSpeakText !== "function") return "unsupported";
-  return sbSpeakText(text, vcState.speakerEnabled, null, delayMs);
+  return sbSpeakText(text, vcState.speakerEnabled, null, delayMs,
+    warmup ? { warmup: true } : undefined);
 }
 
 /* ---------- Voice state: the orb and the words under it ---------- */
@@ -272,10 +273,10 @@ function sendReply() {
   input.value = '';
   appendCaption(text, true, true);
   var seq = ++vcReplySeq;
-  /* 朗读和收听互斥：正在收听时先停识别，避免手机听见自己的朗读。
-     停识别是异步的：abort() 后麦克风/音频焦点释放要一段时间，
-     150ms 不够、首字会被吃掉。所以等识别真正结束（onend）再朗读，
-     开口前再多等 250ms；未收听时也等 300ms，盖住键盘收起的扰动。 */
+  /* 朗读和收听互斥：正在收听时先停识别，避免手机听见自己的朗读，
+     并等识别真正结束（onend）再朗读。真实路径下引擎冷启动仍会截断
+     首字半个音，事前延迟盖不住，所以「我要说」再叠加无声预热 +
+     前导停顿（见 sbSpeakText 的 warmup）；大屏显示的仍是原文。 */
   var wasListening = typeof SpeechRec !== 'undefined' && SpeechRec.isActive();
   var status;
   if (!vcState.speakerEnabled) status = '朗读已关闭。';
@@ -285,8 +286,8 @@ function sendReply() {
   vibrate(20);
   var speakNow = function () {
     if (seq !== vcReplySeq) return; /* 已有更新的一句，只播最新 */
-    var delay = wasListening ? 250 : 300;
-    var result = speakText(text, delay);
+    var delay = wasListening ? 50 : 150;
+    var result = speakText(text, delay, true);
     if (result !== 'spoken') {
       var el = document.getElementById('board-status');
       if (el && seq === vcReplySeq) {
@@ -298,7 +299,7 @@ function sendReply() {
       if (seq !== vcReplySeq) return;
       var board = document.getElementById('board');
       if (board && !board.hidden) document.getElementById('board-close').focus();
-    }, result === 'spoken' ? delay + 50 : 0);
+    }, result === 'spoken' ? 650 : 0);
   };
   if (wasListening) {
     SpeechRec.stop(speakNow);
