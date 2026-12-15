@@ -57,12 +57,47 @@ function initActiveNav() {
 
 /* ---------- Shared text-to-speech ----------
    One implementation for every page: cancel before speaking (no queue),
-   prefer a local Chinese voice, keep the utterance referenced so iOS
-   Safari does not garbage-collect it mid-sentence. Returns a status so
-   callers can show visible feedback instead of failing silently. */
+   pick the best-scoring Mandarin voice, keep the utterance referenced so
+   iOS Safari does not garbage-collect it mid-sentence. Returns a status
+   so callers can show visible feedback instead of failing silently. */
 var sbUtterance = null;
 function sbTtsSupported() {
   return !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
+}
+/* 语速三档存于设置页，默认标准 1.0；读不到或值不合法时按标准。 */
+function sbSpeechRate() {
+  try {
+    var rate = JSON.parse(localStorage.getItem("hearingAid_speechRate"));
+    if ([0.85, 1, 1.15].indexOf(rate) > -1) return rate;
+  } catch (e) { /* 存储不可用时用默认语速 */ }
+  return 1;
+}
+/* 选声评分：大陆普通话优先，其次通用中文，最后才台湾/香港；
+   同语言内优先已知自然音色，本地语音只作加分。无候选时返回 null，
+   靠 utterance.lang 让浏览器自行匹配。 */
+var SB_NATURAL_VOICES = ["xiaoxiao", "xiaoyi", "tingting", "ting-ting",
+  "google 普通话", "google mandarin", "natural", "neural", "premium", "enhanced"];
+function sbPickVoice(voices) {
+  var best = null, bestScore = -1;
+  (voices || []).forEach(function (voice) {
+    if (!voice || !voice.lang) return;
+    var lang = voice.lang.toLowerCase().replace("_", "-");
+    if (lang.indexOf("zh") !== 0) return;
+    var score = 0;
+    if (lang === "zh-cn" || lang.indexOf("zh-cn-") === 0 || lang === "zh-hans") score += 60;
+    else if (lang === "zh") score += 45;
+    else if (lang.indexOf("zh-tw") === 0 || lang.indexOf("zh-hant") === 0) score += 25;
+    else if (lang.indexOf("zh-hk") === 0) score += 10;
+    else score += 15;
+    var name = (voice.name || "").toLowerCase();
+    for (var i = 0; i < SB_NATURAL_VOICES.length; i++) {
+      if (name.indexOf(SB_NATURAL_VOICES[i]) > -1) { score += 20; break; }
+    }
+    if (voice.localService) score += 5;
+    if (voice.default) score += 2;
+    if (score > bestScore) { bestScore = score; best = voice; }
+  });
+  return best;
 }
 function sbSpeakText(text, enabled, onDone) {
   if (!text) return "empty";
@@ -73,12 +108,11 @@ function sbSpeakText(text, enabled, onDone) {
   if (synth.speaking || synth.pending) synth.cancel();
   var utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = "zh-CN";
-  utterance.rate = 0.85;
-  var voices = synth.getVoices() || [];
-  var zh = voices.filter(function (v) { return v && v.lang && v.lang.toLowerCase().indexOf("zh") === 0; });
-  var local = zh.filter(function (v) { return v.localService; });
-  if (local.length) utterance.voice = local[0];
-  else if (zh.length) utterance.voice = zh[0];
+  utterance.rate = sbSpeechRate();
+  utterance.pitch = 1;
+  var voice = null;
+  try { voice = sbPickVoice(synth.getVoices()); } catch (e) { voice = null; }
+  if (voice) utterance.voice = voice;
   utterance.onend = function () { if (sbUtterance === utterance) sbUtterance = null; if (onDone) onDone(); };
   utterance.onerror = function () { if (sbUtterance === utterance) sbUtterance = null; if (onDone) onDone(); };
   sbUtterance = utterance;

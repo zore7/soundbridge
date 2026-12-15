@@ -7,10 +7,10 @@
   <meta name="theme-color" content="#FAF8F4">
   <meta property="og:type" content="website">
   <meta property="og:title" content="我的 — 声桥">
-  <meta property="og:description" content="字号、行距与沟通偏好卡。记录仅保存在本机；语音识别和朗读由浏览器提供，部分浏览器会联网处理。">
+  <meta property="og:description" content="字号、行距、朗读语速与沟通偏好卡。记录仅保存在本机；语音识别和朗读由浏览器提供，部分浏览器会联网处理。">
   <meta property="og:image" content="../favicon.svg">
   <script>(function(){try{var s=JSON.parse(localStorage.getItem('hearingAid_fontSize')),l=JSON.parse(localStorage.getItem('hearingAid_lineHeight'));if([16,18,20,22,24].indexOf(s)>-1)document.documentElement.style.setProperty('--font-size-base',s+'px');if([1.4,1.6,1.8,2].indexOf(l)>-1)document.documentElement.style.setProperty('--line-height-base',String(l));}catch(e){}})();</script>
-  <meta name="description" content="字号、行距与沟通偏好卡。记录仅保存在本机；语音识别和朗读由浏览器提供，部分浏览器会联网处理。">
+  <meta name="description" content="字号、行距、朗读语速与沟通偏好卡。记录仅保存在本机；语音识别和朗读由浏览器提供，部分浏览器会联网处理。">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="../manifest.webmanifest">
   <meta name="theme-color" content="#FAF8F4">
@@ -76,6 +76,21 @@
       </section>
 
       <section class="section">
+        <h2 class="section-title">朗读</h2>
+        <fieldset class="form-group">
+          <legend class="form-label">语速</legend>
+          <div class="radio-group">
+            <label class="radio-label"><input type="radio" name="speechRate" value="0.85" onchange="setSpeechRate(0.85);updateRateUI()"><span>慢</span></label>
+            <label class="radio-label"><input type="radio" name="speechRate" value="1" onchange="setSpeechRate(1);updateRateUI()"><span>标准</span></label>
+            <label class="radio-label"><input type="radio" name="speechRate" value="1.15" onchange="setSpeechRate(1.15);updateRateUI()"><span>快</span></label>
+          </div>
+        </fieldset>
+        <div class="inline-actions no-print">
+          <button class="btn btn-secondary" id="preview-voice" type="button">试听一句</button>
+        </div>
+      </section>
+
+      <section class="section">
         <h2 class="section-title">沟通偏好</h2>
         <p class="section-intro">勾选后，偏好卡将同步更新。</p>
         <fieldset>
@@ -114,7 +129,7 @@
           <button class="btn btn-secondary" type="button" onclick="handleClearRecords()">清除记录</button>
           <button class="btn btn-danger" type="button" onclick="handleClearData()">删除本站所有数据</button>
         </div>
-        <p class="section-intro">清除记录将保留字号、行距、偏好、收藏与自定义短语。</p>
+        <p class="section-intro">清除记录将保留字号、行距、语速、偏好、收藏与自定义短语。</p>
       </section>
 
       <section class="section">
@@ -141,6 +156,8 @@
   <script>
     var PREF_LABELS = {text:'请用文字与我沟通','face-me':'请面对我说话',slow:'请您说慢一些',subtitle:'我需要字幕或文字稿','lip-reading':'我会读唇语，请不要遮挡口部','sign-language':'我使用手语','pen-paper':'请用纸笔沟通'};
     function updateFontUI(){var current=Number(getSetting('fontSize',18));document.querySelectorAll('input[name="fontSize"]').forEach(function(r){r.checked=Number(r.value)===current;});}
+    function updateRateUI(){var current=Number(getSetting('speechRate',1));document.querySelectorAll('input[name="speechRate"]').forEach(function(r){r.checked=Number(r.value)===current;});}
+    function previewVoice(){var status=(typeof sbSpeakText==='function')?sbSpeakText('您好，这是声桥的朗读试听。',true):'unsupported';if(status!=='spoken'&&typeof sbTtsFeedback==='function')sbTtsFeedback(status);}
     function updateLineUI(){var current=Number(getSetting('lineHeight',1.6));document.querySelectorAll('input[name="lineHeight"]').forEach(function(r){r.checked=Number(r.value)===current;});}
     function selectedPrefs(){return Array.prototype.map.call(document.querySelectorAll('input[name="commPrefs"]:checked'),function(cb){return cb.value;});}
     function saveCommPrefsUI(){setCommunicationPrefs(selectedPrefs());renderPreferenceCard();}
@@ -172,7 +189,7 @@
       document.getElementById('cancel-clear-records').addEventListener('click',function(){closeDialog(true);});
       document.getElementById('confirm-clear-records').addEventListener('click',function(){closeDialog(false);doClear();});
     }
-    function initSettingsPage(){updateFontUI();updateLineUI();updateCommPrefsUI();document.getElementById('copy-card').addEventListener('click',function(){copyText(preferenceText());});}
+    function initSettingsPage(){updateFontUI();updateLineUI();updateRateUI();document.getElementById('preview-voice').addEventListener('click',previewVoice);updateCommPrefsUI();document.getElementById('copy-card').addEventListener('click',function(){copyText(preferenceText());});}
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initSettingsPage);else initSettingsPage();
   </script>
 </body>
