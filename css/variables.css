@@ -38,6 +38,16 @@
 
   --font-size-base: 18px;
   --line-height-base: 1.6;
+
+  /* 字号纪律（2026-12-15 确认）：正文三档 + 标题三档 + 展示一档，
+     靠字重与颜色区分，不再插入中间层级。rem 随 --font-size-base 缩放。 */
+  --fs-muted: .8rem;       /* 弱化说明：小而浅，虚下去 */
+  --fs-secondary: .9rem;   /* 次要文字：卡片说明、标签 */
+  --fs-body: 1rem;         /* 正文 */
+  --fs-title-sm: 1.15rem;  /* 小标题 */
+  --fs-title: 1.25rem;     /* 标题 */
+  --fs-title-lg: 1.55rem;  /* 大标题 */
+  --fs-display: 1.72rem;   /* 展示字：首页主标题等 */
   --font-family-body: "Plus Jakarta Sans", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --tap-min: 48px;
@@ -63,7 +73,7 @@
 
   /* One easing family, three durations. */
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
-  --duration-fast: 120ms;
+  --duration-fast: 140ms;
   --duration-base: 180ms;
   --duration-slow: 240ms;
   --transition-fast: var(--duration-fast) var(--ease);
