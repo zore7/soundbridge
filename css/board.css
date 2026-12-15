@@ -78,3 +78,10 @@
   .vc-board-inner { gap: var(--space-lg); padding: var(--space-lg); }
   .vc-board-text { font-size: clamp(1.6rem, 10vh, 3rem); }
 }
+
+.vc-board-status {
+  margin: 0;
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.75);
+}
+.vc-board-status:empty { display: none; }

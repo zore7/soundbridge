@@ -38,7 +38,7 @@
     <div class="container">
       <div class="page-head">
         <nav class="breadcrumbs" aria-label="面包屑">
-          <a href="../index.html">首页</a><span aria-hidden="true">/</span><a href="communicate.html">沟通</a><span aria-hidden="true">/</span><span>紧急求助</span>
+          <a href="../index.html">首页</a><span aria-hidden="true">/</span><a href="communicate.html">沟通</a><span aria-hidden="true">/</span><span aria-current="page">紧急求助</span>
         </nav>
         <h1 class="page-title">紧急求助</h1>
         <p class="page-subtitle">点一下就念出来。声音小的时候，点「大屏」把字放大给对方看。</p>
@@ -76,7 +76,7 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>这一页的话只存在这台手机上。</p>
+      <p>这一页不保存你的输入。朗读由浏览器提供，部分浏览器会联网处理文字。</p>
       <ul class="footer-links">
         <li><a href="communicate.html">沟通</a></li>
         <li><a href="https://github.com/zore7/soundbridge/issues" target="_blank" rel="noopener noreferrer">提建议</a></li>
@@ -87,6 +87,7 @@
   <div class="vc-board" id="board" role="dialog" aria-modal="true" aria-label="给对方看" hidden>
     <div class="vc-board-inner">
       <div class="vc-board-text" id="board-text"></div>
+      <p class="vc-board-status" id="board-status" aria-live="polite"></p>
       <div class="vc-board-actions">
         <button class="vc-board-btn" id="board-copy" type="button">复制这句话</button>
         <button class="vc-board-btn" id="board-close" type="button">收起</button>

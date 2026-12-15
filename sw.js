@@ -1,5 +1,5 @@
 /* Offline cache. Bump CACHE when anything in PRECACHE changes. */
-var CACHE = 'soundbridge-2026-12-14-1';
+var CACHE = 'soundbridge-2026-12-15-1';
 var PRECACHE = [
   './',
   'index.html',
@@ -9,12 +9,17 @@ var PRECACHE = [
   'css/variables.css',
   'css/style.css',
   'css/video-call.css',
+  'css/phrases.css',
+  'css/board.css',
+  'css/scenes.css',
   'js/settings.js',
   'js/app.js',
   'js/phrases.js',
   'js/guides.js',
   'js/speech-recognition.js',
   'js/video-call.js',
+  'js/phrase-board.js',
+  'js/emergency-page.js',
   'pages/communicate.html',
   'pages/tasks.html',
   'pages/support.html',
@@ -25,12 +30,14 @@ var PRECACHE = [
   'pages/employment.html',
   'pages/education.html',
   'pages/video-call.html',
+  'pages/phrases.html',
+  'pages/emergency.html',
   'pages/expressions.html',
   'pages/scenarios.html',
   'pages/policy.html',
   'pages/preference-card.html'
 ];
-var FONTS = ['fonts/jakarta-400.woff2', 'fonts/jakarta-600.woff2'];
+var FONTS = ['fonts/jakarta-400.woff2', 'fonts/jakarta-500.woff2'];
 
 self.addEventListener('install', function (event) {
   event.waitUntil(
