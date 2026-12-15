@@ -21,20 +21,74 @@ function loadJSON(key, fallback) {
   try { var v = JSON.parse(localStorage.getItem(key)); return v === null || v === undefined ? fallback : v; }
   catch (e) { return fallback; }
 }
-function loadCustomPhrases() { var v = loadJSON(CUSTOM_PHRASES_KEY, []); return Array.isArray(v) ? v : []; }
+/* Drop malformed entries so corrupt storage cannot break search/render.
+   Entries saved by older versions always have a numeric id; a missing id
+   gets a position-based one so the phrase stays usable and deletable. */
+function loadCustomPhrases() {
+  var v = loadJSON(CUSTOM_PHRASES_KEY, []);
+  if (!Array.isArray(v)) return [];
+  var seen = {};
+  var clean = [];
+  v.forEach(function (item, index) {
+    if (!item || typeof item !== "object" || typeof item.text !== "string" || !item.text.trim()) return;
+    var id = (typeof item.id === "string" || typeof item.id === "number") ? item.id : "custom-" + index;
+    if (seen[id]) return;
+    seen[id] = true;
+    clean.push({ id: id, text: item.text });
+  });
+  return clean;
+}
 function saveCustomPhrases(list) {
   try { localStorage.setItem(CUSTOM_PHRASES_KEY, JSON.stringify(list)); return true; }
   catch (e) { return false; }
 }
-function loadRecent() { var v = loadJSON(RECENT_KEY, []); return Array.isArray(v) ? v : []; }
+/* Recent entries are { id, text, t } newest first. Older data has no t:
+   those entries keep their stored order (which was already newest first)
+   and sort after timestamped ones, so migration loses nothing. */
+function loadRecent() {
+  var v = loadJSON(RECENT_KEY, []);
+  if (!Array.isArray(v)) return [];
+  var seen = {};
+  var clean = [];
+  v.forEach(function (item) {
+    if (!item || typeof item !== "object") return;
+    if (typeof item.id !== "string" && typeof item.id !== "number") return;
+    if (seen[item.id]) return;
+    seen[item.id] = true;
+    clean.push({
+      id: item.id,
+      text: typeof item.text === "string" ? item.text : "",
+      t: (typeof item.t === "number" && isFinite(item.t) && item.t > 0) ? item.t : 0
+    });
+  });
+  clean.sort(function (a, b) { return b.t - a.t; });
+  return clean.slice(0, RECENT_LIMIT);
+}
 function saveRecent(list) {
   try { localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, RECENT_LIMIT))); return true; }
   catch (e) { return false; }
 }
 function pushRecent(text, id) {
   var list = loadRecent().filter(function (r) { return r.id !== id; });
-  list.unshift({ id: id, text: text });
+  list.unshift({ id: id, text: text, t: Date.now() });
   saveRecent(list);
+}
+function removeRecent(id) {
+  saveRecent(loadRecent().filter(function (r) { return r.id !== id; }));
+}
+function builtinPhrases() { return typeof PHRASES !== "undefined" && Array.isArray(PHRASES) ? PHRASES : []; }
+/* Resolve recent entries against custom + built-in phrases, newest first.
+   Entries whose phrase was deleted (or removed from the library) are skipped. */
+function getRecentPhrases() {
+  var custom = loadCustomPhrases();
+  var result = [];
+  loadRecent().forEach(function (entry) {
+    var mine = custom.filter(function (item) { return item.id === entry.id; })[0];
+    if (mine) { result.push({ category: "__custom__", text: mine.text, id: mine.id }); return; }
+    var builtin = builtinPhrases().filter(function (p) { return phraseId(p) === entry.id; })[0];
+    if (builtin) result.push(builtin);
+  });
+  return result;
 }
 
 function ttsSupported() {
@@ -73,7 +127,6 @@ function isFav(id) { return typeof isFavorited === 'function' && isFavorited(id,
 function toggleFav(id, text) {
   if (typeof toggleFavorite !== 'function') return;
   var now = toggleFavorite(id, 'phrase');
-  if (now) pushRecent(text, id);
   showBanner(now ? '已加入常用' : '已取消常用', 'success');
   renderBoard();
 }
@@ -86,14 +139,14 @@ function expandQuery(query) {
 }
 function matchPhrase(text, query) {
   if (!query) return true;
-  var lower = text.toLowerCase();
+  var lower = String(text || "").toLowerCase();
   return expandQuery(query).some(function (token) { return lower.indexOf(token.toLowerCase()) > -1; });
 }
 
 function getPhraseList() {
   var query = pbState.query;
   if (query) {
-    var pool = PHRASES.slice();
+    var pool = builtinPhrases().slice();
     loadCustomPhrases().forEach(function (item) { pool.push({ category: '__custom__', text: item.text, id: item.id }); });
     return pool.filter(function (p) { return matchPhrase(p.text, query); });
   }
@@ -103,14 +156,12 @@ function getPhraseList() {
   }
   if (pbState.category === '__fav__') {
     var favs = (typeof getFavorites === 'function' ? getFavorites('phrase') : []);
-    return PHRASES.filter(function (p) { return favs.indexOf(phraseId(p)) > -1 && matchPhrase(p.text, query); });
+    return builtinPhrases().filter(function (p) { return favs.indexOf(phraseId(p)) > -1 && matchPhrase(p.text, query); });
   }
   if (pbState.category === '__recent__') {
-    var recent = loadRecent();
-    return PHRASES.filter(function (p) { return recent.some(function (r) { return r.id === phraseId(p); }) && matchPhrase(p.text, query); });
+    return getRecentPhrases().filter(function (p) { return matchPhrase(p.text, query); });
   }
-  if (typeof PHRASES === 'undefined') return [];
-  return PHRASES.filter(function (p) {
+  return builtinPhrases().filter(function (p) {
     return (pbState.category === 'all' || p.category === pbState.category) && matchPhrase(p.text, query);
   });
 }
@@ -122,7 +173,7 @@ function renderChips() {
   var favCount = (typeof getFavorites === 'function' ? getFavorites('phrase') : []).length;
   var items = [
     { id: '__fav__', name: '常用' + (favCount ? ' ' + favCount : '') },
-    { id: '__recent__', name: '最近' + (loadRecent().length ? ' ' + loadRecent().length : '') }
+    { id: '__recent__', name: '最近' + (getRecentPhrases().length ? ' ' + getRecentPhrases().length : '') }
   ];
   (typeof PHRASE_CATEGORIES !== 'undefined' ? PHRASE_CATEGORIES : []).forEach(function (cat) {
     if (cat.id !== 'all') items.push({ id: cat.id, name: cat.name });
@@ -153,10 +204,12 @@ function renderBoard() {
     var empty = document.createElement('p');
     empty.className = 'pb-empty';
     empty.textContent = pbState.category === '__custom__' && !pbState.query
-      ? '还没有自己的话，点「添加自己的话」加一句。'
+      ? '还没有自己的话，点「添加自己的话」加一句。紧急联系人电话、家庭地址、发票抬头这类只属于你的信息，都可以填好保存成自己的话。'
       : pbState.category === '__fav__' && !pbState.query
         ? '还没有常用的话。点便签右边的 ☆ 就能加进来。'
-        : '没有找到这句话，换个词试试。';
+        : pbState.category === '__recent__' && !pbState.query
+          ? '还没有最近用过的话。点一句话朗读后，它会出现在这里。'
+          : '没有找到这句话，换个词试试。';
     stack.appendChild(empty);
     return;
   }
@@ -198,10 +251,7 @@ function renderBoard() {
       del.className = 'pb-note-del';
       del.textContent = '删除';
       del.setAttribute('aria-label', '删除：' + card.text);
-      del.addEventListener('click', function () {
-        saveCustomPhrases(loadCustomPhrases().filter(function (item) { return item.id !== card.id; }));
-        renderBoard();
-      });
+      del.addEventListener('click', function () { confirmDeleteCustom(card); });
       side.appendChild(del);
     }
 
@@ -209,6 +259,53 @@ function renderBoard() {
     note.appendChild(side);
     stack.appendChild(note);
   });
+}
+
+/* Deleting your own phrase asks first; the phrase text is inserted via
+   textContent because it is user input. */
+function confirmDeleteCustom(card) {
+  var doDelete = function () {
+    saveCustomPhrases(loadCustomPhrases().filter(function (item) { return item.id !== card.id; }));
+    removeRecent(card.id);
+    renderBoard();
+    showBanner('已删除这句话', 'success');
+  };
+  if (typeof openDialog !== 'function') { doDelete(); return; }
+  var content = document.createElement('div');
+  content.id = 'delete-custom-content';
+  content.hidden = true;
+  var title = document.createElement('h2');
+  title.id = 'delete-custom-content-title';
+  title.className = 'dialog-title';
+  title.textContent = '删除这句话';
+  var body = document.createElement('div');
+  body.className = 'dialog-body';
+  var p = document.createElement('p');
+  p.textContent = '「' + card.text + '」删掉后找不回来，确定删除吗？';
+  body.appendChild(p);
+  var actions = document.createElement('div');
+  actions.className = 'dialog-actions';
+  var cancel = document.createElement('button');
+  cancel.className = 'btn btn-secondary';
+  cancel.id = 'delete-custom-cancel';
+  cancel.type = 'button';
+  cancel.textContent = '取消';
+  var ok = document.createElement('button');
+  ok.className = 'btn btn-danger';
+  ok.id = 'delete-custom-ok';
+  ok.type = 'button';
+  ok.textContent = '删除';
+  actions.appendChild(cancel);
+  actions.appendChild(ok);
+  content.appendChild(title);
+  content.appendChild(body);
+  content.appendChild(actions);
+  document.body.appendChild(content);
+  var opened = openDialog(content.id);
+  content.remove();
+  if (!opened) return;
+  document.getElementById('delete-custom-cancel').addEventListener('click', function () { closeDialog(true); });
+  document.getElementById('delete-custom-ok').addEventListener('click', function () { closeDialog(false); doDelete(); });
 }
 
 function openCustomDialog() {

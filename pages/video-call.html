@@ -6,6 +6,8 @@
   <title>听对方说 — 声桥</title>
   <meta name="description" content="对方说的话变成字幕留在屏幕上，可以往上翻看之前的内容。">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta name="theme-color" content="#FAF8F4">
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/video-call.css">
@@ -31,11 +33,11 @@
         <section class="vc-pane vc-pane--listen" id="panel-listen" role="tabpanel" aria-labelledby="tab-listen">
           <div class="vc-voice" id="voice-box" data-state="idle">
             <div class="vc-orb" aria-hidden="true"></div>
-            <p class="vc-voice-text" id="voice-text" aria-live="polite">还没开始听。点下面的麦克风。</p>
+            <p class="vc-voice-text" id="voice-text">还没开始听。点下面的麦克风。</p>
           </div>
-          <div class="vc-cap-log" id="caption-list" role="log" aria-live="polite" aria-relevant="additions">
-            <p class="vc-cap-hint" id="caption-hint">对方说的话会一句一句留在这里，可以往回翻。最近 50 条字幕会保存在这台手机上，可以在下方清空。</p>
-          </div>
+          <ul class="vc-cap-log" id="caption-list" aria-live="polite" aria-relevant="additions" aria-label="对话字幕记录">
+            <li class="vc-cap-hint" id="caption-hint">对方说的话会一句一句留在这里，你打的话也会一起记下，可以往回翻。最近 50 条会保存在这台手机上，可以在下方清空。</li>
+          </ul>
           <div class="vc-control-bar" id="control-bar">
             <button class="vc-ctrl-btn" id="btn-mic" aria-label="开始收听" aria-pressed="false" type="button">🎤</button>
             <span class="vc-mic-label" id="mic-label">点一下开始听</span>

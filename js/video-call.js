@@ -12,7 +12,19 @@ function loadJSON(key, fallback) {
   try { var v = JSON.parse(localStorage.getItem(key)); return v === null || v === undefined ? fallback : v; }
   catch (e) { return fallback; }
 }
-function loadCaptionLog() { var v = loadJSON(CAPTION_LOG_KEY, []); return Array.isArray(v) ? v : []; }
+/* Keep only well-formed entries so corrupt storage cannot render
+   "undefined" text or NaN times. isMine marks lines the user typed. */
+function loadCaptionLog() {
+  var v = loadJSON(CAPTION_LOG_KEY, []);
+  if (!Array.isArray(v)) return [];
+  return v.filter(function (item) {
+    return item && typeof item === "object" &&
+      typeof item.text === "string" && item.text.trim() !== "" &&
+      typeof item.t === "number" && isFinite(item.t) && item.t > 0;
+  }).map(function (item) {
+    return { t: item.t, text: item.text, final: true, isMine: item.isMine === true };
+  }).slice(-CAPTION_LIMIT);
+}
 function saveCaptionLog(list) {
   try { localStorage.setItem(CAPTION_LOG_KEY, JSON.stringify(list.slice(-CAPTION_LIMIT))); return true; }
   catch (e) { return false; }
@@ -48,14 +60,15 @@ function setVoiceState(state, message) {
 /* ---------- Caption log ---------- */
 function captionTime(ts) {
   var d = new Date(ts);
+  if (isNaN(d.getTime())) return '';
   return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
 }
-function makeCaptionNode(item, isMine) {
+function makeCaptionNode(item) {
   var li = document.createElement('li');
-  li.className = 'vc-cap' + (item.final === false ? ' is-interim' : '') + (isMine ? ' is-mine' : '');
+  li.className = 'vc-cap' + (item.final === false ? ' is-interim' : '') + (item.isMine ? ' is-mine' : '');
   var time = document.createElement('span');
   time.className = 'vc-cap-time';
-  time.textContent = isMine ? '我' : captionTime(item.t);
+  time.textContent = item.isMine ? '我' : captionTime(item.t);
   var text = document.createElement('span');
   text.className = 'vc-cap-text';
   text.textContent = item.text;
@@ -72,27 +85,42 @@ function renderSavedCaptions() {
   var log = document.getElementById('caption-list');
   if (!log || !list.length) return;
   clearHint();
+  /* History must not be announced as live additions: render it with the
+     live region switched off, then switch it back on for new captions. */
+  log.removeAttribute('aria-live');
   var divider = document.createElement('li');
   divider.className = 'vc-cap';
-  divider.innerHTML = '<span class="vc-cap-time">上次</span><span class="vc-cap-text">' + list.length + ' 条记录，可以继续往上翻</span>';
+  divider.dataset.divider = 'true';
+  var dTime = document.createElement('span');
+  dTime.className = 'vc-cap-time';
+  dTime.textContent = '上次';
+  var dText = document.createElement('span');
+  dText.className = 'vc-cap-text';
+  dText.textContent = list.length + ' 条记录，可以继续往上翻';
+  divider.appendChild(dTime);
+  divider.appendChild(dText);
   log.appendChild(divider);
-  list.forEach(function (item) { log.appendChild(makeCaptionNode(item, false)); });
+  list.forEach(function (item) { log.appendChild(makeCaptionNode(item)); });
+  log.setAttribute('aria-live', 'polite');
   log.scrollTop = log.scrollHeight;
 }
-function appendCaption(text, isFinal) {
+/* Final lines from either side are stored (isMine for typed replies).
+   Recognition errors never come through here; they only update the
+   status line, so they cannot pollute the saved log or its 50 slots. */
+function appendCaption(text, isFinal, isMine) {
   if (!text) return;
   var log = document.getElementById('caption-list');
   if (!log) return;
   clearHint();
   var interim = log.querySelector('.vc-cap.is-interim');
   if (isFinal) {
-    var item = { t: Date.now(), text: text, final: true };
+    var item = { t: Date.now(), text: text, final: true, isMine: !!isMine };
     if (interim) interim.remove();
-    log.appendChild(makeCaptionNode(item, false));
-    var rows = log.querySelectorAll('.vc-cap:not(.is-interim)');
+    log.appendChild(makeCaptionNode(item));
+    var rows = log.querySelectorAll('.vc-cap:not(.is-interim):not([data-divider])');
     var extra = rows.length - CAPTION_LIMIT;
     for (var i = 0; i < extra; i++) {
-      var firstRow = log.querySelector('.vc-cap:not(.is-interim)');
+      var firstRow = log.querySelector('.vc-cap:not(.is-interim):not([data-divider])');
       if (firstRow) firstRow.remove();
     }
     var saved = loadCaptionLog();
@@ -112,7 +140,9 @@ function appendCaption(text, isFinal) {
   log.scrollTop = log.scrollHeight;
 }
 function captionText() {
-  return loadCaptionLog().map(function (item) { return captionTime(item.t) + ' ' + item.text; }).join('\n');
+  return loadCaptionLog().map(function (item) {
+    return captionTime(item.t) + ' ' + (item.isMine ? '我：' : '对方：') + item.text;
+  }).join('\n');
 }
 function copyCaptions() {
   var text = captionText();
@@ -138,10 +168,10 @@ function clearCaptions() {
   if (!log) return;
   var clear = function () {
     log.textContent = '';
-    var hint = document.createElement('p');
+    var hint = document.createElement('li');
     hint.className = 'vc-cap-hint';
     hint.id = 'caption-hint';
-    hint.textContent = '对方说的话会一句一句留在这里，可以往回翻。最近 50 条字幕会保存在这台手机上，可以在下方清空。';
+    hint.textContent = '对方说的话会一句一句留在这里，你打的话也会一起记下，可以往回翻。最近 50 条会保存在这台手机上，可以在下方清空。';
     log.appendChild(hint);
     saveCaptionLog([]);
     showBanner('对话记录已清空', 'success');
@@ -152,8 +182,9 @@ function clearCaptions() {
     content.hidden = true;
     content.innerHTML = '<h2 id="clear-caption-content-title" class="dialog-title">清空对话记录</h2><div class="dialog-body"><p>清空后这 ' + loadCaptionLog().length + ' 条记录不再保留，无法恢复。</p></div><div class="dialog-actions"><button class="btn btn-secondary" id="clear-caption-cancel" type="button">取消</button><button class="btn btn-danger" id="clear-caption-ok" type="button">清空</button></div>';
     document.body.appendChild(content);
-    openDialog(content.id);
+    var opened = openDialog(content.id);
     content.remove();
+    if (!opened) return;
     document.getElementById('clear-caption-cancel').addEventListener('click', function () { closeDialog(true); });
     document.getElementById('clear-caption-ok').addEventListener('click', function () { closeDialog(false); clear(); });
   } else {
@@ -240,10 +271,7 @@ function sendReply() {
   var text = input.value.trim();
   if (!text) return;
   input.value = '';
-  clearHint();
-  var log = document.getElementById('caption-list');
-  log.appendChild(makeCaptionNode({ t: Date.now(), text: text, final: true }, true));
-  log.scrollTop = log.scrollHeight;
+  appendCaption(text, true, true);
   /* 朗读和收听互斥：正在收听时先停识别，避免手机听见自己的朗读。 */
   var stoppedListening = false;
   if (typeof SpeechRec !== 'undefined' && SpeechRec.isActive()) {
@@ -298,7 +326,7 @@ function initVideoCall() {
       appendCaption(text, isFinal);
       setVoiceState(isFinal ? 'listening' : 'receiving');
     });
-    SpeechRec.onError(function (code, msg) { appendCaption(msg, true); vibrate([30, 60, 30]); });
+    SpeechRec.onError(function (code, msg) { setVoiceState('error', msg); vibrate([30, 60, 30]); });
     SpeechRec.onState(function (state, msg) {
       if (state === 'listening') { vibrate(20); setVoiceState('listening'); }
       else if (state === 'starting') setVoiceState('starting');
