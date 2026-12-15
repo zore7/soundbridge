@@ -113,7 +113,7 @@ function refreshSayLabels() {
 function toggleSpeaker() {
   pbState.speakerEnabled = !pbState.speakerEnabled;
   try { localStorage.setItem('hearingAid_speaker_enabled', JSON.stringify(pbState.speakerEnabled)); } catch (e) {}
-  if (!pbState.speakerEnabled && window.speechSynthesis) window.speechSynthesis.cancel();
+  if (!pbState.speakerEnabled) { if (typeof sbCancelSpeech === 'function') sbCancelSpeech(); else if (window.speechSynthesis) window.speechSynthesis.cancel(); }
   var btn = document.getElementById('btn-speaker');
   if (btn) {
     btn.textContent = pbState.speakerEnabled ? '朗读开' : '朗读关';
