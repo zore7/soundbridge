@@ -30,14 +30,68 @@ function initNavToggle() {
 
 function initActiveNav() {
   var file = window.location.pathname.split("/").pop() || "index.html";
+  /* 子页归到所属栏目：常用话/紧急/沟通页属于「沟通」，四个场景指南属于「办事」。 */
+  var sectionOf = {
+    "video-call.html": "communicate.html",
+    "phrases.html": "communicate.html",
+    "emergency.html": "communicate.html",
+    "expressions.html": "communicate.html",
+    "medical.html": "tasks.html",
+    "government.html": "tasks.html",
+    "employment.html": "tasks.html",
+    "education.html": "tasks.html",
+    "scenarios.html": "tasks.html",
+    "policy.html": "support.html",
+    "preference-card.html": "settings.html"
+  };
+  var section = sectionOf[file] || file;
   document.querySelectorAll(".site-nav a").forEach(function (link) {
     var href = link.getAttribute("href") || "";
     var target = href.split("/").pop().split("#")[0] || "index.html";
-    if (target === file) {
+    if (target === section) {
       link.classList.add("active");
-      link.setAttribute("aria-current", "page");
+      link.setAttribute("aria-current", target === file ? "page" : "true");
     }
   });
+}
+
+/* ---------- Shared text-to-speech ----------
+   One implementation for every page: cancel before speaking (no queue),
+   prefer a local Chinese voice, keep the utterance referenced so iOS
+   Safari does not garbage-collect it mid-sentence. Returns a status so
+   callers can show visible feedback instead of failing silently. */
+var sbUtterance = null;
+function sbTtsSupported() {
+  return !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
+}
+function sbSpeakText(text, enabled) {
+  if (!text) return "empty";
+  if (enabled === false) return "disabled";
+  if (!sbTtsSupported()) return "unsupported";
+  var synth = window.speechSynthesis;
+  /* iOS Safari：紧跟 cancel() 的 speak() 会被丢弃，所以只在真的在朗读时才取消。 */
+  if (synth.speaking || synth.pending) synth.cancel();
+  var utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = "zh-CN";
+  utterance.rate = 0.85;
+  var voices = synth.getVoices() || [];
+  var zh = voices.filter(function (v) { return v && v.lang && v.lang.toLowerCase().indexOf("zh") === 0; });
+  var local = zh.filter(function (v) { return v.localService; });
+  if (local.length) utterance.voice = local[0];
+  else if (zh.length) utterance.voice = zh[0];
+  utterance.onend = function () { if (sbUtterance === utterance) sbUtterance = null; };
+  utterance.onerror = function () { if (sbUtterance === utterance) sbUtterance = null; };
+  sbUtterance = utterance;
+  try { synth.speak(utterance); }
+  catch (e) { sbUtterance = null; return "error"; }
+  return "spoken";
+}
+function sbTtsFeedback(status) {
+  if (status === "unsupported" || status === "error") {
+    showBanner("这个浏览器不能朗读，请用大屏显示或复制这句话", "error", 5000);
+  } else if (status === "disabled") {
+    showBanner("朗读已关闭。点「朗读关」按钮可以重新打开", "info", 5000);
+  }
 }
 
 function copyText(text) {

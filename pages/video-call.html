@@ -17,7 +17,7 @@
   <div class="vc-shell">
     <header class="vc-top">
       <a class="vc-back" href="communicate.html" aria-label="返回沟通">← 返回</a>
-      <span class="vc-top-title">听对方说</span>
+      <h1 class="vc-top-title">听对方说</h1>
       <a class="vc-top-link" href="phrases.html">常用话</a>
     </header>
 
@@ -34,7 +34,7 @@
             <p class="vc-voice-text" id="voice-text" aria-live="polite">还没开始听。点下面的麦克风。</p>
           </div>
           <div class="vc-cap-log" id="caption-list" role="log" aria-live="polite" aria-relevant="additions">
-            <p class="vc-cap-hint" id="caption-hint">对方说的话会一句一句留在这里，可以往回翻。</p>
+            <p class="vc-cap-hint" id="caption-hint">对方说的话会一句一句留在这里，可以往回翻。最近 50 条字幕会保存在这台手机上，可以在下方清空。</p>
           </div>
           <div class="vc-control-bar" id="control-bar">
             <button class="vc-ctrl-btn" id="btn-mic" aria-label="开始收听" aria-pressed="false" type="button">🎤</button>
@@ -48,11 +48,11 @@
         </section>
 
         <section class="vc-pane vc-pane--say" id="panel-say" role="tabpanel" aria-labelledby="tab-say" hidden>
-          <p class="vc-say-hint">把想说的话打出来，按「给对方看」，整屏放大给对方。</p>
+          <p class="vc-say-hint">把想说的话打出来，按「念出来」，手机会朗读这句话，同时整屏放大给对方看。</p>
           <form class="vc-reply-form" id="reply-form" autocomplete="off">
             <label class="sr-only" for="reply-input">我要说的话</label>
             <textarea class="vc-reply-input" id="reply-input" rows="4" maxlength="500" placeholder="想说什么就写什么"></textarea>
-            <button class="vc-reply-send" id="reply-send" type="submit">给对方看</button>
+            <button class="vc-reply-send" id="reply-send" type="submit">念出来</button>
           </form>
           <p class="vc-say-hint vc-say-hint--small">想说的话多了，可以到「常用话」里点现成的句子。</p>
         </section>
@@ -60,9 +60,10 @@
     </div>
   </div>
 
-  <div class="vc-board" id="board" role="dialog" aria-modal="true" aria-label="给对方看" hidden>
+  <div class="vc-board" id="board" role="dialog" aria-modal="true" aria-label="朗读并整屏显示" hidden>
     <div class="vc-board-inner">
       <div class="vc-board-text" id="board-text"></div>
+      <p class="vc-board-status" id="board-status" aria-live="polite"></p>
       <div class="vc-board-actions">
         <button class="vc-board-btn" id="board-copy" type="button">复制这句话</button>
         <button class="vc-board-btn" id="board-close" type="button">收起</button>

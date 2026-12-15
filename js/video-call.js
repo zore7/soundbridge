@@ -2,8 +2,6 @@
 var vcState = { speakerEnabled: true, customReturnFocus: null, boardText: '', tab: 'listen' };
 var CAPTION_LOG_KEY = 'hearingAid_caption_log';
 var CAPTION_LIMIT = 50;
-/* iOS Safari 会回收局部 utterance，必须留一个引用。 */
-var vcUtterance = null;
 
 function vibrate(pattern) {
   try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
@@ -22,26 +20,11 @@ function saveCaptionLog(list) {
 
 /* ---------- Speech ---------- */
 function ttsSupported() {
-  return !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
+  return typeof sbTtsSupported === "function" && sbTtsSupported();
 }
 function speakText(text) {
-  if (!text || !vcState.speakerEnabled || !ttsSupported()) return;
-  var synth = window.speechSynthesis;
-  /* iOS Safari：紧跟 cancel() 的 speak() 会被丢弃，所以只在真的在朗读时才取消。 */
-  if (synth.speaking || synth.pending) synth.cancel();
-  var utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = 'zh-CN';
-  utterance.rate = 0.85;
-  var voices = synth.getVoices() || [];
-  var zh = voices.filter(function (v) { return v && v.lang && v.lang.toLowerCase().indexOf('zh') === 0; });
-  var local = zh.filter(function (v) { return v.localService; });
-  if (local.length) utterance.voice = local[0];
-  else if (zh.length) utterance.voice = zh[0];
-  utterance.onend = function () { if (vcUtterance === utterance) vcUtterance = null; };
-  utterance.onerror = function () { if (vcUtterance === utterance) vcUtterance = null; };
-  vcUtterance = utterance;
-  try { synth.speak(utterance); }
-  catch (e) { vcUtterance = null; }
+  if (typeof sbSpeakText !== "function") return "unsupported";
+  return sbSpeakText(text, vcState.speakerEnabled);
 }
 
 /* ---------- Voice state: the orb and the words under it ---------- */
@@ -158,7 +141,7 @@ function clearCaptions() {
     var hint = document.createElement('p');
     hint.className = 'vc-cap-hint';
     hint.id = 'caption-hint';
-    hint.textContent = '对方说的话会一句一句留在这里，可以往回翻。';
+    hint.textContent = '对方说的话会一句一句留在这里，可以往回翻。最近 50 条字幕会保存在这台手机上，可以在下方清空。';
     log.appendChild(hint);
     saveCaptionLog([]);
     showBanner('对话记录已清空', 'success');
@@ -189,19 +172,31 @@ function syncMicButton() {
   btn.setAttribute('aria-label', active ? '停止收听' : '开始收听');
   if (label) label.textContent = active ? '正在听' : '点一下开始听';
 }
+var PRIVACY_NOTICE_KEY = 'hearingAid_privacy_notice_seen';
 function startListening() {
   if (typeof SpeechRec === 'undefined') return;
   if (!SpeechRec.isSupported()) { showBanner('这个浏览器不支持语音识别，请用打字或短语', 'error'); return; }
+  /* 首次收听时提醒一次：识别由浏览器提供，可能联网；字幕记录存本机。 */
+  if (!SpeechRec.isActive()) {
+    var seen = false;
+    try { seen = localStorage.getItem(PRIVACY_NOTICE_KEY) === '1'; } catch (e) {}
+    if (!seen) {
+      showBanner('提醒：语音识别由浏览器提供，部分浏览器会联网处理声音。字幕记录会保存在这台手机上。', 'info', 7000);
+      try { localStorage.setItem(PRIVACY_NOTICE_KEY, '1'); } catch (e) {}
+    }
+  }
   SpeechRec.toggle();
   vibrate(20);
 }
 
 /* ---------- Big-text board ---------- */
-function showBoard(text) {
+function showBoard(text, status) {
   if (!text) return;
   vcState.boardText = text;
   var board = document.getElementById('board');
   document.getElementById('board-text').textContent = text;
+  var statusEl = document.getElementById('board-status');
+  if (statusEl) statusEl.textContent = status || '';
   board.hidden = false;
   document.getElementById('board-close').focus();
 }
@@ -249,7 +244,25 @@ function sendReply() {
   var log = document.getElementById('caption-list');
   log.appendChild(makeCaptionNode({ t: Date.now(), text: text, final: true }, true));
   log.scrollTop = log.scrollHeight;
-  showBoard(text);
+  /* 朗读和收听互斥：正在收听时先停识别，避免手机听见自己的朗读。 */
+  var stoppedListening = false;
+  if (typeof SpeechRec !== 'undefined' && SpeechRec.isActive()) {
+    SpeechRec.stop();
+    stoppedListening = true;
+    syncMicButton();
+    setVoiceState('idle', '已停止收听。朗读结束后，点麦克风可以继续听。');
+  }
+  var result = speakText(text);
+  var status;
+  if (result === 'spoken') {
+    status = (stoppedListening ? '已停止收听，避免手机听见自己的朗读。' : '') + '正在朗读，也整屏显示给对方看。';
+  } else if (result === 'disabled') {
+    status = '朗读已关闭，已整屏显示给对方看。';
+  } else {
+    status = '这个浏览器不能朗读，已整屏显示给对方看。';
+  }
+  showBoard(text, status);
+  vibrate(20);
 }
 
 /* ---------- Wiring ---------- */

@@ -7,29 +7,21 @@ var EMERGENCY_PHRASES = [
   '请帮我拨打 120。',
   '请帮我拨打 110。'
 ];
-var emUtterance = null;
 
 function emSpeak(text) {
-  if (!(window.speechSynthesis && window.SpeechSynthesisUtterance)) return;
-  var synth = window.speechSynthesis;
-  if (synth.speaking || synth.pending) synth.cancel();
-  var utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = 'zh-CN';
-  utterance.rate = 0.85;
-  var voices = synth.getVoices() || [];
-  var zh = voices.filter(function (v) { return v && v.lang && v.lang.toLowerCase().indexOf('zh') === 0; });
-  var local = zh.filter(function (v) { return v.localService; });
-  if (local.length) utterance.voice = local[0];
-  else if (zh.length) utterance.voice = zh[0];
-  utterance.onend = function () { if (emUtterance === utterance) emUtterance = null; };
-  utterance.onerror = function () { if (emUtterance === utterance) emUtterance = null; };
-  emUtterance = utterance;
-  try { synth.speak(utterance); }
-  catch (e) { emUtterance = null; }
+  var result = typeof sbSpeakText === "function" ? sbSpeakText(text, true) : "unsupported";
+  if (result !== "spoken") {
+    /* 念不出来时直接大屏显示，紧急时不能没反应。 */
+    emShowBoard(text, '这个浏览器不能朗读，已整屏显示给对方看。');
+    if (typeof sbTtsFeedback === "function") sbTtsFeedback(result);
+  }
+  return result;
 }
 
-function emShowBoard(text) {
+function emShowBoard(text, status) {
   document.getElementById('board-text').textContent = text;
+  var statusEl = document.getElementById('board-status');
+  if (statusEl) statusEl.textContent = status || '';
   document.getElementById('board').hidden = false;
   document.getElementById('board-close').focus();
 }
@@ -46,7 +38,7 @@ function initEmergency() {
     say.type = 'button';
     say.className = 'pb-note-text';
     say.textContent = text;
-    say.setAttribute('aria-label', '念出来：' + text);
+    say.setAttribute('aria-label', (typeof sbTtsSupported === 'function' && sbTtsSupported() ? '念出来：' : '大屏显示：') + text);
     say.addEventListener('click', function () {
       emSpeak(text);
       note.classList.add('is-speaking');
@@ -79,9 +71,11 @@ function initEmergency() {
   document.addEventListener('keydown', function (event) {
     if (event.key === 'Escape') document.getElementById('board').hidden = true;
   });
-  document.querySelectorAll('[data-copy-text]').forEach(function (btn) {
-    btn.addEventListener('click', function () { copyText(btn.getAttribute('data-copy-text')); });
-  });
+  /* 复制按钮由 app.js 的 initCopyText() 统一绑定，这里不再重复绑定。 */
+  if (typeof sbTtsSupported === 'function' && !sbTtsSupported()) {
+    var subtitle = document.querySelector('.page-subtitle');
+    if (subtitle) subtitle.textContent = '这个浏览器不能朗读。点一句话或「大屏」，把字放大给对方看。';
+  }
   if (window.speechSynthesis) window.speechSynthesis.getVoices();
 }
 

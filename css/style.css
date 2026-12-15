@@ -8,6 +8,8 @@
 
 html {
   font-size: var(--font-size-base);
+  /* 锚点跳转时给吸顶导航留出高度，标题不被盖住。 */
+  scroll-padding-top: calc(64px + var(--space-lg));
   scrollbar-gutter: stable both-edges;
   -webkit-text-size-adjust: 100%;
 }
@@ -822,7 +824,7 @@ legend { padding: 0; }
   position: fixed;
   left: 50%;
   bottom: var(--space-2xl);
-  z-index: 110;
+  z-index: 140;
   transform: translateX(-50%);
   max-width: calc(100vw - 48px);
   padding: var(--space-md) var(--space-xl);
@@ -936,3 +938,31 @@ legend { padding: 0; }
   .feature-card,
   .quick-settings { opacity: 1; transform: none; }
 }
+
+/* ---------- Print: only the preference card ---------- */
+@media print {
+  .no-print,
+  .site-header,
+  .site-footer,
+  .skip-link,
+  .banner-fixed { display: none !important; }
+
+  body { background: #fff; }
+  .site-main { padding: 0; }
+  .container { max-width: none; padding: 0; }
+
+  /* 设置页打印时只留偏好卡：藏掉页头、其它区块和卡片区的标题说明。 */
+  body:has(.preference-card) .page-head,
+  body:has(.preference-card) main section:not(#preference-card) { display: none !important; }
+  #preference-card { padding: 0; }
+  #preference-card .section-title,
+  #preference-card .section-intro { display: none !important; }
+
+  .preference-card {
+    max-width: none;
+    border: 1.5px solid var(--ink);
+    box-shadow: none;
+    break-inside: avoid;
+  }
+}
+@page { margin: 16mm; }

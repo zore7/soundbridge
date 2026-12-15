@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>我的 — 声桥</title>
-  <meta name="description" content="调整字号和行距，选择沟通偏好，生成可以打印的沟通偏好卡。所有数据只保存在本机。">
+  <meta name="description" content="调整字号和行距，选择沟通偏好，生成可以打印的沟通偏好卡。设置和记录只保存在本机；语音识别和朗读由浏览器提供，部分浏览器会联网处理。">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/style.css">
@@ -36,10 +36,10 @@
     <div class="container">
       <div class="page-head">
         <nav class="breadcrumbs" aria-label="面包屑">
-          <a href="../index.html">首页</a><span aria-hidden="true">/</span><span>我的</span>
+          <a href="../index.html">首页</a><span aria-hidden="true">/</span><span aria-current="page">我的</span>
         </nav>
         <h1 class="page-title">我的</h1>
-        <p class="page-subtitle">字号和行距改完马上生效，全站都跟着变。这里没有账号，东西只存在你自己的手机上。</p>
+        <p class="page-subtitle">字号和行距改完马上生效，全站都跟着变。这里没有账号，设置和记录只存在你自己的手机上。</p>
       </div>
 
       <section class="section">
@@ -100,7 +100,7 @@
 
       <section class="section">
         <h2 class="section-title">隐私与数据</h2>
-        <p class="section-intro">本站没有账号，也没有追踪脚本。字幕记录、最近用过的话、清单勾选和本趟记录，都只存在这台手机上。</p>
+        <p class="section-intro">本站没有账号，也没有追踪脚本。字幕记录（最近 50 条）、最近用过的话、清单勾选和本趟记录，都只存在这台手机上，可以在下面清除。语音识别和朗读由浏览器提供，部分浏览器会联网处理声音和文字，这部分不经过本站。</p>
         <div class="inline-actions no-print">
           <button class="btn btn-secondary" type="button" onclick="handleClearRecords()">清除记录</button>
           <button class="btn btn-danger" type="button" onclick="handleClearData()">删除本站所有数据</button>
@@ -118,7 +118,7 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>显示设置和自定义短语只存在这台手机上。</p>
+      <p>显示设置和自定义短语只存在这台手机上。语音识别和朗读由浏览器提供，部分浏览器会联网处理。</p>
       <ul class="footer-links">
         <li><a href="communicate.html">沟通</a></li>
         <li><a href="https://github.com/zore7/soundbridge/issues" target="_blank" rel="noopener noreferrer">提建议</a></li>

@@ -194,8 +194,14 @@ function renderGuide(key) {
   var phrases = guide.phrases || (typeof PHRASES !== 'undefined' ? PHRASES.filter(function(p){return p.category===guide.category;}).slice(0,6).map(function(p){return p.text;}) : []);
   var phraseRoot=document.getElementById('guide-phrases');
   phrases.forEach(function(text){
-    var btn=document.createElement('button');btn.type='button';btn.className='guide-phrase';btn.textContent=text;btn.title='点击朗读这句话';btn.setAttribute('aria-label','朗读：'+text);
-    btn.addEventListener('click',function(){if(window.speechSynthesis&&window.SpeechSynthesisUtterance){var u=new SpeechSynthesisUtterance(text);u.lang='zh-CN';u.rate=.85;window.speechSynthesis.speak(u);}});
+    var canSpeak=typeof sbTtsSupported==='function'&&sbTtsSupported();
+    var btn=document.createElement('button');btn.type='button';btn.className='guide-phrase';btn.textContent=text;
+    btn.title=canSpeak?'点击朗读这句话':'这个浏览器不能朗读';
+    btn.setAttribute('aria-label',(canSpeak?'朗读：':'这句话是：')+text);
+    btn.addEventListener('click',function(){
+      var result=typeof sbSpeakText==='function'?sbSpeakText(text,true):'unsupported';
+      if(result!=='spoken'&&typeof sbTtsFeedback==='function')sbTtsFeedback(result);
+    });
     phraseRoot.appendChild(btn);
   });
 

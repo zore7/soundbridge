@@ -3,8 +3,6 @@ var pbState = { speakerEnabled: true, category: '__fav__', query: '' };
 var CUSTOM_PHRASES_KEY = 'hearingAid_custom_phrases';
 var RECENT_KEY = 'hearingAid_recent_phrases';
 var RECENT_LIMIT = 20;
-/* iOS Safari 会回收局部 utterance，必须留一个引用。 */
-var pbUtterance = null;
 
 var SEARCH_ALIASES = {
   '挂号': ['预约', '取号', '门诊', '科室', '号'],
@@ -40,25 +38,22 @@ function pushRecent(text, id) {
 }
 
 function ttsSupported() {
-  return !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
+  return typeof sbTtsSupported === "function" && sbTtsSupported();
 }
 function speakText(text) {
-  if (!text || !pbState.speakerEnabled || !ttsSupported()) return;
-  var synth = window.speechSynthesis;
-  if (synth.speaking || synth.pending) synth.cancel();
-  var utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = 'zh-CN';
-  utterance.rate = 0.85;
-  var voices = synth.getVoices() || [];
-  var zh = voices.filter(function (v) { return v && v.lang && v.lang.toLowerCase().indexOf('zh') === 0; });
-  var local = zh.filter(function (v) { return v.localService; });
-  if (local.length) utterance.voice = local[0];
-  else if (zh.length) utterance.voice = zh[0];
-  utterance.onend = function () { if (pbUtterance === utterance) pbUtterance = null; };
-  utterance.onerror = function () { if (pbUtterance === utterance) pbUtterance = null; };
-  pbUtterance = utterance;
-  try { synth.speak(utterance); }
-  catch (e) { pbUtterance = null; }
+  var result = typeof sbSpeakText === "function" ? sbSpeakText(text, pbState.speakerEnabled) : "unsupported";
+  if (result !== "spoken" && typeof sbTtsFeedback === "function") sbTtsFeedback(result);
+  return result;
+}
+function phraseSayLabel(text) {
+  if (!ttsSupported()) return '这句话是：' + text + '（这个浏览器不能朗读）';
+  if (!pbState.speakerEnabled) return '朗读已关闭，这句话是：' + text;
+  return '念出来：' + text;
+}
+function refreshSayLabels() {
+  document.querySelectorAll('.pb-note-text').forEach(function (btn) {
+    if (btn.dataset.text) btn.setAttribute('aria-label', phraseSayLabel(btn.dataset.text));
+  });
 }
 
 function toggleSpeaker() {
@@ -70,6 +65,7 @@ function toggleSpeaker() {
     btn.setAttribute('aria-pressed', String(pbState.speakerEnabled));
     btn.setAttribute('aria-label', pbState.speakerEnabled ? '关闭语音朗读' : '开启语音朗读');
   }
+  refreshSayLabels();
 }
 
 function phraseId(p) { return p.id || (p.category + '::' + p.text); }
@@ -174,7 +170,8 @@ function renderBoard() {
     say.type = 'button';
     say.className = 'pb-note-text';
     say.textContent = card.text;
-    say.setAttribute('aria-label', '念出来：' + card.text);
+    say.dataset.text = card.text;
+    say.setAttribute('aria-label', phraseSayLabel(card.text));
     say.addEventListener('click', function () {
       speakText(card.text);
       pushRecent(card.text, card.id || phraseId(card));
@@ -248,6 +245,15 @@ function initPhraseBoard() {
   var favs = (typeof getFavorites === 'function' ? getFavorites('phrase') : []);
   if (!favs.length && pbState.category === '__fav__') pbState.category = 'all';
   renderBoard();
+  if (!ttsSupported()) {
+    var speakerBtn = document.getElementById('btn-speaker');
+    speakerBtn.disabled = true;
+    speakerBtn.textContent = '朗读不可用';
+    speakerBtn.setAttribute('aria-pressed', 'false');
+    speakerBtn.setAttribute('aria-label', '这个浏览器不支持朗读');
+    pbState.speakerEnabled = false;
+    refreshSayLabels();
+  }
   document.getElementById('btn-speaker').addEventListener('click', toggleSpeaker);
   document.getElementById('btn-add-custom').addEventListener('click', openCustomDialog);
   document.getElementById('custom-save').addEventListener('click', saveCustomPhrase);
