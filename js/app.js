@@ -116,6 +116,7 @@ function copyText(text) {
     .catch(function () { showBanner("复制失败，请选中文字手动复制", "error"); });
 }
 
+/* role="status" already implies a polite live region; do not add aria-live. */
 function showBanner(message, type, duration) {
   type = type || "info";
   duration = duration || 3000;
@@ -124,7 +125,6 @@ function showBanner(message, type, duration) {
   var banner = document.createElement("div");
   banner.className = "banner banner-" + type + " banner-fixed";
   banner.setAttribute("role", "status");
-  banner.setAttribute("aria-live", "polite");
   banner.textContent = (type === "success" ? "✓ " : type === "error" ? "✗ " : "") + message;
   document.body.appendChild(banner);
   setTimeout(function () { if (banner.parentNode) banner.remove(); }, duration);
@@ -132,10 +132,26 @@ function showBanner(message, type, duration) {
 
 function printPage() { window.print(); }
 
+/* Stored favorites must be a plain object of id arrays; anything else
+   (corrupt JSON, wrong type, junk entries) is treated as empty. */
+function loadFavorites() {
+  var parsed;
+  try { parsed = JSON.parse(localStorage.getItem("hearingAid_favorites")); }
+  catch (e) { return {}; }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+  var clean = {};
+  Object.keys(parsed).forEach(function (key) {
+    if (Array.isArray(parsed[key])) {
+      clean[key] = parsed[key].filter(function (id) {
+        return typeof id === "string" || typeof id === "number";
+      });
+    }
+  });
+  return clean;
+}
+
 function toggleFavorite(id, type) {
-  var favorites = {};
-  try { favorites = JSON.parse(localStorage.getItem("hearingAid_favorites")) || {}; }
-  catch (e) { favorites = {}; }
+  var favorites = loadFavorites();
   var typeKey = type || "default";
   if (!Array.isArray(favorites[typeKey])) favorites[typeKey] = [];
   var index = favorites[typeKey].indexOf(id);
@@ -147,19 +163,12 @@ function toggleFavorite(id, type) {
 }
 
 function isFavorited(id, type) {
-  try {
-    var favorites = JSON.parse(localStorage.getItem("hearingAid_favorites")) || {};
-    var values = favorites[type || "default"] || [];
-    return values.indexOf(id) > -1;
-  } catch (e) { return false; }
+  var values = loadFavorites()[type || "default"] || [];
+  return values.indexOf(id) > -1;
 }
 
 function getFavorites(type) {
-  try {
-    var favorites = JSON.parse(localStorage.getItem("hearingAid_favorites")) || {};
-    var values = favorites[type || "default"];
-    return Array.isArray(values) ? values : [];
-  } catch (e) { return []; }
+  return loadFavorites()[type || "default"] || [];
 }
 function updateFavButton(btn, favorited) {
   if (!btn) return;
@@ -172,9 +181,11 @@ function updateFavButton(btn, favorited) {
 }
 
 var dialogReturnFocus = null;
+/* Returns true when the dialog opened. Callers must check: on false the
+   cloned buttons do not exist, so binding to them would throw. */
 function openDialog(contentId, triggerBtn) {
   var content = document.getElementById(contentId);
-  if (!content || document.querySelector(".dialog-overlay")) return;
+  if (!content || document.querySelector(".dialog-overlay")) return false;
   dialogReturnFocus = triggerBtn || document.activeElement;
   var overlay = document.createElement("div");
   overlay.className = "dialog-overlay";
@@ -211,6 +222,7 @@ function openDialog(contentId, triggerBtn) {
   });
   overlay.addEventListener("click", function (event) { if (event.target === overlay) closeDialog(true); });
   close.addEventListener("click", function () { closeDialog(true); });
+  return true;
 }
 
 function closeDialog(returnFocus) {
@@ -246,6 +258,7 @@ function updateQuickFontLabel() {
   var sizes = (typeof FONT_SIZES !== "undefined") ? FONT_SIZES : [16, 18, 20, 22, 24];
   var labels = { 16: "小", 18: "标准", 20: "大", 22: "特大", 24: "最大" };
   var current = Number(getSetting("fontSize", 18));
+  if (sizes.indexOf(current) < 0) current = 18;
   if (label) label.textContent = labels[current] || (current + "px");
   var decrease = document.getElementById("font-decrease");
   var increase = document.getElementById("font-increase");
@@ -277,7 +290,29 @@ function initCopyPage() {
     });
   });
 }
+/* Register the service worker from every page, not just the home page.
+   Pages live either at the site root or one level down in pages/, so the
+   worker path (and therefore its scope) is derived from that structure
+   instead of a hard-coded deployment path. */
+function registerServiceWorker() {
+  if (!("serviceWorker" in navigator)) return;
+  var inPages = /\/pages\/[^\/]+$/.test(window.location.pathname);
+  var swPath = inPages ? "../sw.js" : "sw.js";
+  navigator.serviceWorker.register(swPath).then(function (reg) {
+    reg.addEventListener("updatefound", function () {
+      var worker = reg.installing;
+      if (!worker) return;
+      worker.addEventListener("statechange", function () {
+        if (worker.state === "installed" && navigator.serviceWorker.controller) {
+          showBanner("有新版本，刷新页面即可更新", "info", 6000);
+        }
+      });
+    });
+  }).catch(function () { /* offline support is best-effort */ });
+}
+
 function initApp() {
+  registerServiceWorker();
   initNavToggle();
   initActiveNav();
   updateQuickFontLabel();

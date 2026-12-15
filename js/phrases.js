@@ -1,5 +1,5 @@
 /* ============================================================
-   Phrases — 常用语库（~220 条，10 个分类）
+   Phrases — 常用语库（216 条，10 个分类）
    听障沟通与办事支持平台
    ============================================================ */
 
@@ -71,7 +71,7 @@ var PHRASES = [
   { category: 'shopping', text: '我要这个和那个，一起结账。' },
 
   /* ============================================================
-     🚨 紧急求助 (emergency) — 22 条
+     🚨 紧急求助 (emergency) — 20 条
      ============================================================ */
   { category: 'emergency', text: '帮我打120！这里有人需要急救！' },
   { category: 'emergency', text: '请给我纸和笔，我是听障人士。' },
@@ -85,11 +85,9 @@ var PHRASES = [
   { category: 'emergency', text: '发生了交通事故，请帮忙！' },
   { category: 'emergency', text: '我的钱包和证件都丢了！' },
   { category: 'emergency', text: '这里着火了，请大家赶快离开！' },
-  { category: 'emergency', text: '我的紧急联系人的电话是……' },
   { category: 'emergency', text: '有人可以帮我翻译吗？我是聋人。' },
   { category: 'emergency', text: '我不舒服，需要坐下休息一下。' },
   { category: 'emergency', text: '有人跟踪我，我很害怕，请帮我。' },
-  { category: 'emergency', text: '我的地址是……请派人来帮我。' },
   { category: 'emergency', text: '我需要轮椅或者担架。' },
   { category: 'emergency', text: '请问最近的派出所在哪里？' },
   { category: 'emergency', text: '请帮我发一条短信给我的家人。' },
@@ -123,7 +121,7 @@ var PHRASES = [
   { category: 'gov', text: '请告诉我下一步该做什么。' },
 
   /* ============================================================
-     🍽️ 餐饮 (dining) — 22 条
+     🍽️ 餐饮 (dining) — 20 条
      ============================================================ */
   { category: 'dining', text: '我要点菜，有什么推荐的菜？' },
   { category: 'dining', text: '这个菜辣不辣？我不能吃辣。' },
@@ -136,7 +134,6 @@ var PHRASES = [
   { category: 'dining', text: '请给我一杯温水。' },
   { category: 'dining', text: '你们的招牌菜是什么？' },
   { category: 'dining', text: '我要结账，请帮我算一下。' },
-  { category: 'dining', text: '可以开发票吗？抬头写……' },
   { category: 'dining', text: '有没有素食的菜？我吃素。' },
   { category: 'dining', text: '这个菜少放盐，淡一点。' },
   { category: 'dining', text: '这个菜还没上，请帮我催一下。' },
@@ -144,7 +141,6 @@ var PHRASES = [
   { category: 'dining', text: '我点错了，这个不是我点的。' },
   { category: 'dining', text: '请给我再看一下菜单。' },
   { category: 'dining', text: '有没有不辣的菜？' },
-  { category: 'dining', text: '我要加一个菜，再来一份……' },
   { category: 'dining', text: '我一个人，有位子吗？' },
   { category: 'dining', text: '你们几点开始营业？' },
 

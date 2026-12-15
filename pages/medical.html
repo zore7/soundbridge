@@ -6,6 +6,8 @@
   <title>就医 — 声桥</title>
   <meta name="description" content="就医前的准备清单、现场沟通步骤和可以直接朗读的句子。">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta name="theme-color" content="#FAF8F4">
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/style.css">
 </head>
@@ -38,30 +40,65 @@
         <nav class="breadcrumbs" aria-label="面包屑">
           <a href="../index.html">首页</a><span aria-hidden="true">/</span><a href="tasks.html">办事</a><span aria-hidden="true">/</span><span aria-current="page">就医</span>
         </nav>
-        <h1 class="page-title" id="guide-title">就医</h1>
-        <p class="page-subtitle" id="guide-subtitle"></p>
+        <h1 class="page-title" id="guide-title">就医指南</h1>
+        <p class="page-subtitle" id="guide-subtitle">出门前把要问的想好，看病时把医生的话问清楚。</p>
       </div>
 
       <div data-guide-content>
         <div class="disclaimer-banner">
           <strong>请注意</strong>
-          <span id="guide-note"></span>
+          <span id="guide-note">这一页只帮你准备怎么沟通，不能代替看医生。情况紧急请马上打 120；具体流程以医院为准。</span>
         </div>
 
         <section class="section">
           <h2 class="section-title">出发前准备</h2>
-          <ul class="check-list" id="guide-prepare"></ul>
+          <ul class="check-list" id="guide-prepare">
+            <li>带好身份证、医保卡和预约信息</li>
+            <li>把正在吃的药和过敏的药记下来</li>
+            <li>想好症状从什么时候开始、有什么变化</li>
+            <li>需要的话，请一位家人或朋友陪着</li>
+          </ul>
         </section>
 
         <section class="section">
           <h2 class="section-title">到了现场</h2>
-          <ol class="step-list" id="guide-steps"></ol>
+          <ol class="step-list" id="guide-steps">
+            <li class="step-item"><span class="step-number" aria-hidden="true">01</span><div class="step-content"><h3>先看清挂的是哪一科</h3><p>提前查好科室、日期、院区和取号方式。到了医院，可以直接把预约信息给工作人员看。</p></div></li>
+            <li class="step-item"><span class="step-number" aria-hidden="true">02</span><div class="step-content"><h3>让医生知道怎么和你沟通</h3><p>看病时拿出沟通偏好卡，请医生面对你，把重要的信息写下来。</p></div></li>
+            <li class="step-item"><span class="step-number" aria-hidden="true">03</span><div class="step-content"><h3>把医生的话问清楚</h3><p>请医生写下是什么病、要做哪些检查、要注意什么。没看懂就继续问。</p></div></li>
+            <li class="step-item"><span class="step-number" aria-hidden="true">04</span><div class="step-content"><h3>拿药时再对一遍</h3><p>核对药名、一次吃多少、什么时候吃、有什么不能吃的。问清楚什么时候复诊、报告怎么取。</p></div></li>
+          </ol>
         </section>
 
         <section class="section">
           <h2 class="section-title">可以直接点的句子</h2>
-          <p class="section-intro">点一下就会读出来，不用自己打字。</p>
-          <div class="guide-phrase-grid" id="guide-phrases"></div>
+          <p class="section-intro">点一下就会读出来，也可以点「复制」发给别人。</p>
+          <div class="guide-phrase-grid" id="guide-phrases">
+            <div class="guide-phrase-item">
+              <button class="guide-phrase" type="button" data-guide-phrase>我要挂号，请帮我看看挂哪个科室。</button>
+              <button class="btn btn-secondary guide-phrase-copy" type="button" data-copy-phrase aria-label="复制：我要挂号，请帮我看看挂哪个科室。">复制</button>
+            </div>
+            <div class="guide-phrase-item">
+              <button class="guide-phrase" type="button" data-guide-phrase>我听不见，请写字告诉我。</button>
+              <button class="btn btn-secondary guide-phrase-copy" type="button" data-copy-phrase aria-label="复制：我听不见，请写字告诉我。">复制</button>
+            </div>
+            <div class="guide-phrase-item">
+              <button class="guide-phrase" type="button" data-guide-phrase>请说慢一点，我可以读唇语。</button>
+              <button class="btn btn-secondary guide-phrase-copy" type="button" data-copy-phrase aria-label="复制：请说慢一点，我可以读唇语。">复制</button>
+            </div>
+            <div class="guide-phrase-item">
+              <button class="guide-phrase" type="button" data-guide-phrase>请问这里是哪个科室？</button>
+              <button class="btn btn-secondary guide-phrase-copy" type="button" data-copy-phrase aria-label="复制：请问这里是哪个科室？">复制</button>
+            </div>
+            <div class="guide-phrase-item">
+              <button class="guide-phrase" type="button" data-guide-phrase>医生，请把诊断结果写下来给我。</button>
+              <button class="btn btn-secondary guide-phrase-copy" type="button" data-copy-phrase aria-label="复制：医生，请把诊断结果写下来给我。">复制</button>
+            </div>
+            <div class="guide-phrase-item">
+              <button class="guide-phrase" type="button" data-guide-phrase>这个药怎么吃？一天几次？饭前还是饭后？</button>
+              <button class="btn btn-secondary guide-phrase-copy" type="button" data-copy-phrase aria-label="复制：这个药怎么吃？一天几次？饭前还是饭后？">复制</button>
+            </div>
+          </div>
           <div class="inline-actions">
             <a class="btn btn-primary" href="phrases.html">全部短语</a>
             <a class="btn btn-secondary" href="settings.html#preference-card">沟通偏好卡</a>
@@ -83,7 +120,6 @@
 
   <script src="../js/settings.js" defer></script>
   <script src="../js/app.js" defer></script>
-  <script src="../js/phrases.js" defer></script>
   <script src="../js/guides.js" defer></script>
   <script>if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){renderGuide('medical')});else renderGuide('medical');</script>
 </body>
