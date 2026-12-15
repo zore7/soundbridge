@@ -64,7 +64,7 @@ var sbUtterance = null;
 function sbTtsSupported() {
   return !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
 }
-function sbSpeakText(text, enabled) {
+function sbSpeakText(text, enabled, onDone) {
   if (!text) return "empty";
   if (enabled === false) return "disabled";
   if (!sbTtsSupported()) return "unsupported";
@@ -79,8 +79,8 @@ function sbSpeakText(text, enabled) {
   var local = zh.filter(function (v) { return v.localService; });
   if (local.length) utterance.voice = local[0];
   else if (zh.length) utterance.voice = zh[0];
-  utterance.onend = function () { if (sbUtterance === utterance) sbUtterance = null; };
-  utterance.onerror = function () { if (sbUtterance === utterance) sbUtterance = null; };
+  utterance.onend = function () { if (sbUtterance === utterance) sbUtterance = null; if (onDone) onDone(); };
+  utterance.onerror = function () { if (sbUtterance === utterance) sbUtterance = null; if (onDone) onDone(); };
   sbUtterance = utterance;
   try { synth.speak(utterance); }
   catch (e) { sbUtterance = null; return "error"; }
@@ -88,9 +88,9 @@ function sbSpeakText(text, enabled) {
 }
 function sbTtsFeedback(status) {
   if (status === "unsupported" || status === "error") {
-    showBanner("这个浏览器不能朗读，请用大屏显示或复制这句话", "error", 5000);
+    showBanner("当前浏览器不支持朗读。", "error", 5000);
   } else if (status === "disabled") {
-    showBanner("朗读已关闭。点「朗读关」按钮可以重新打开", "info", 5000);
+    showBanner("朗读已关闭。", "info", 5000);
   }
 }
 
@@ -112,8 +112,8 @@ function copyText(text) {
     : new Promise(function (resolve, reject) {
         try { fallbackCopy(); resolve(); } catch (e) { reject(e); }
       });
-  operation.then(function () { showBanner("已复制到剪贴板", "success"); })
-    .catch(function () { showBanner("复制失败，请选中文字手动复制", "error"); });
+  operation.then(function () { showBanner("已复制。", "success"); })
+    .catch(function () { showBanner("复制失败，请重试。", "error"); });
 }
 
 /* role="status" already implies a polite live region; do not add aria-live. */
@@ -169,15 +169,6 @@ function isFavorited(id, type) {
 
 function getFavorites(type) {
   return loadFavorites()[type || "default"] || [];
-}
-function updateFavButton(btn, favorited) {
-  if (!btn) return;
-  btn.classList.toggle("is-favorited", favorited);
-  var icon = btn.querySelector(".fav-icon");
-  var text = btn.querySelector(".fav-text");
-  if (icon) icon.textContent = favorited ? "★" : "☆";
-  if (text) text.textContent = favorited ? "已收藏" : "收藏";
-  btn.setAttribute("aria-pressed", String(favorited));
 }
 
 var dialogReturnFocus = null;
@@ -252,7 +243,6 @@ function decreaseFontSize() {
   updateQuickFontLabel();
 }
 
-function resetFontSize() { setFontSize(18); updateQuickFontLabel(); }
 function updateQuickFontLabel() {
   var label = document.getElementById("quick-font-label");
   var sizes = (typeof FONT_SIZES !== "undefined") ? FONT_SIZES : [16, 18, 20, 22, 24];
@@ -318,8 +308,8 @@ function initApp() {
   updateQuickFontLabel();
   initCopyText();
   initCopyPage();
-  if (!navigator.onLine) showBanner('现在是离线状态，短语和偏好卡还能用', 'info', 5000);
-  window.addEventListener("offline", function () { showBanner('现在是离线状态，短语和偏好卡还能用', 'info', 5000); });
+  if (!navigator.onLine) showBanner('当前离线。', 'info', 5000);
+  
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initApp);
 else initApp();

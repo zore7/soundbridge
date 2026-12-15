@@ -122,10 +122,10 @@ function renderTripRecord(key) {
   var section = document.createElement('section');
   section.className = 'section';
   section.id = 'trip-record';
-  section.innerHTML = '<h2 class="section-title">本趟要记的</h2>' +
-    '<p class="section-intro">窗口号、办理编号、还缺什么、下一步做什么。填完只存在这台手机上，复制出来可以直接发给别人。</p>' +
+  section.innerHTML = '<h2 class="section-title">本趟记录</h2>' +
+    '<p class="section-intro">记录保存在本机，可复制发送。</p>' +
     '<div class="trip-grid" id="trip-grid"></div>' +
-    '<div class="inline-actions no-print"><button class="btn btn-secondary" id="trip-copy" type="button">复制这四项</button>' +
+    '<div class="inline-actions no-print"><button class="btn btn-secondary" id="trip-copy" type="button">复制记录</button>' +
     '<button class="btn btn-ghost" id="trip-clear" type="button">清空</button></div>';
   root.insertBefore(section, phrasesSection.closest('.section'));
 
@@ -140,6 +140,8 @@ function renderTripRecord(key) {
     input.type = 'text';
     input.id = 'trip-' + field[0];
     input.setAttribute('data-trip', field[0]);
+    input.name = 'trip-' + field[0];
+    input.autocomplete = 'off';
     input.placeholder = field[2];
     input.value = saved[field[0]] || '';
     input.addEventListener('input', function () {
@@ -158,7 +160,7 @@ function renderTripRecord(key) {
       var value = (data[field[0]] || '').trim();
       return value ? field[1] + '：' + value : '';
     }).filter(Boolean);
-    if (!lines.length) { showBanner('还没有填写内容', 'info'); return; }
+    if (!lines.length) { showBanner('暂无记录内容。', 'info'); return; }
     copyText(lines.join('\n'));
   });
   document.getElementById('trip-clear').addEventListener('click', function () {
@@ -167,7 +169,7 @@ function renderTripRecord(key) {
       var input = document.getElementById('trip-' + field[0]);
       if (input) input.value = '';
     });
-    showBanner('本趟记录已清空', 'success');
+    showBanner('记录已清空。', 'success');
   });
 }
 

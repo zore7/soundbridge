@@ -1,6 +1,6 @@
 # 声桥 SoundBridge
 
-面向听障人士的轻量、移动端优先的无障碍网站（原名「听障沟通与办事支持平台」）。提供语音转文字字幕、可朗读与复制的分类短语、场景准备清单、支持资源查询和沟通偏好卡。
+面向聋人用户的轻量、移动端优先的无障碍网站。提供语音转文字字幕、可朗读与复制的分类短语、场景准备清单、官方求助渠道和沟通偏好卡。
 
 ## 直接使用
 
@@ -43,10 +43,12 @@ js/emergency-page.js 紧急求助页面逻辑
 js/video-call.js     字幕与打字回话交互
 js/speech-recognition.js  Web Speech API 适配
 js/guides.js         场景指南数据与渲染
+js/ui-v7.js          底部导航、反馈组件与弹窗焦点陷阱
+css/ui-v7.css        UI v7 统一视觉层
 pages/               功能页面与旧地址兼容跳转
 ```
 
-旧地址 `expressions.html` 已跳转到 `phrases.html`；`scenarios.html` 已合并到短语库；`policy.html` 合并到求助；`preference-card.html` 合并到设置。保留跳转以兼容已有链接。
+旧地址 `expressions.html` 已跳转到 `phrases.html`；`scenarios.html` 已跳转到办事页；`policy.html` 合并到求助；`preference-card.html` 合并到设置。保留跳转以兼容已有链接。
 
 ## 设计规范
 
@@ -54,5 +56,8 @@ pages/               功能页面与旧地址兼容跳转
 - **一套字**：中文走系统字体栈，拉丁字符用自托管 Jakarta；全站字号跟随用户设置（16–24px）。
 - **一套间距**：4/8/12/16/24/32/48/64，容器 1040px，正文列宽 62–68ch。
 - **一套动效**：统一 `cubic-bezier(0.4, 0, 0.2, 1)`，只用 120/180/240ms 三档；尊重 `prefers-reduced-motion`。
-- **模块即行**：沟通页五个入口各去各的页面，同一个功能只出现在一个地方。
+- **卡片与留白**：白卡片分组，大小粗细分主次，一页一个重点；深青只用于按钮与关键可点击处。
+- **文案**：简洁、专业、严谨；称呼用「您」，状态直接说状态，不加解释性括号。
+- **反馈成体系**：Toast、Snackbar（带撤销）、Notice Bar、Modal、Bottom Sheet、Inline Error、Tooltip、Coach Mark、Badge 按真实场景使用。
+- **底部导航**：移动端首页/沟通/办事/求助/我的，当前态明确；触控目标 ≥48px。
 - **一屏一个主按钮**：主操作用实心青色，次要操作描边，危险操作单独红色。

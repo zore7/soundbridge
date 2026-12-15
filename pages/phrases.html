@@ -4,13 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>常用话 — 声桥</title>
-  <meta name="description" content="按场景分好的常用话，点一下就念出来，也可以加自己的话。">
+  <meta name="theme-color" content="#FAF8F4">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="常用话 — 声桥">
+  <meta property="og:description" content="分类常用话，点选即可朗读。">
+  <meta property="og:image" content="../favicon.svg">
+  <script>(function(){try{var s=JSON.parse(localStorage.getItem('hearingAid_fontSize')),l=JSON.parse(localStorage.getItem('hearingAid_lineHeight'));if([16,18,20,22,24].indexOf(s)>-1)document.documentElement.style.setProperty('--font-size-base',s+'px');if([1.4,1.6,1.8,2].indexOf(l)>-1)document.documentElement.style.setProperty('--line-height-base',String(l));}catch(e){}})();</script>
+  <meta name="description" content="分类常用话，点选即可朗读。">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="../manifest.webmanifest">
   <meta name="theme-color" content="#FAF8F4">
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/phrases.css">
+  <link rel="stylesheet" href="../css/ui-v7.css">
 </head>
 <body class="pb-page">
   <a href="#main-content" class="sr-only skip-link">跳转到主要内容</a>
@@ -19,7 +26,7 @@
       <a class="site-title" href="../index.html" aria-label="声桥 首页">
         <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="#0E5A52"/><path d="M9 20.5c0-4 3.2-6.5 7-6.5s7 2.5 7 6.5" fill="none" stroke="#FAF8F4" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="21" r="1.8" fill="#FAF8F4"/></svg>
         <span>声桥</span>
-        <span class="brand-tag">听障沟通与办事支持</span>
+        <span class="brand-tag">沟通与办事支持</span>
       </a>
       <button class="nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="打开导航菜单" type="button"><span class="nav-icon" aria-hidden="true"></span></button>
       <nav class="site-nav" id="main-nav" aria-label="主导航">
@@ -42,12 +49,12 @@
           <a href="../index.html">首页</a><span aria-hidden="true">/</span><a href="communicate.html">沟通</a><span aria-hidden="true">/</span><span aria-current="page">常用话</span>
         </nav>
         <h1 class="page-title">常用话</h1>
-        <p class="page-subtitle">点一下就念出来。先点分类，再点那句话。</p>
+        <p class="page-subtitle">点选短语即可朗读。</p>
       </div>
 
       <div class="pb-toolbar">
         <label class="sr-only" for="face-search">搜索短语</label>
-        <input type="search" class="pb-search" id="face-search" placeholder="找一句话..." autocomplete="off">
+        <input type="search" class="pb-search" id="face-search" placeholder="搜索短语" autocomplete="off">
         <button class="pb-speaker-btn" id="btn-speaker" type="button" aria-pressed="true" aria-label="关闭语音朗读">朗读开</button>
         <span class="pb-count" id="face-count" aria-live="polite">共 0 条</span>
       </div>
@@ -56,14 +63,13 @@
 
       <div class="pb-note-stack" id="note-stack"></div>
 
-      <button class="pb-add" id="btn-add-custom" type="button">＋ 添加自己的话</button>
-      <p class="section-intro">紧急联系人电话、家庭地址、发票抬头这类只属于你的信息，点上面按钮填好保存成自己的话，之后点一下就能念出来。</p>
+      <button class="pb-add" id="btn-add-custom" type="button">＋ 添加短语</button>
     </div>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>你加的话只存在这台手机上，换手机就看不到了。朗读由浏览器提供，部分浏览器会联网处理文字。</p>
+      <p>自定义短语仅保存在本机。朗读由浏览器提供，部分浏览器会联网处理文字。</p>
       <ul class="footer-links">
         <li><a href="communicate.html">沟通</a></li>
         <li><a href="https://github.com/zore7/soundbridge/issues" target="_blank" rel="noopener noreferrer">提建议</a></li>
@@ -73,9 +79,9 @@
 
   <div class="pb-dialog-overlay is-hidden" id="custom-dialog" role="dialog" aria-modal="true" aria-labelledby="custom-dialog-title">
     <div class="pb-dialog-card">
-      <h2 class="pb-dialog-title" id="custom-dialog-title">加一句自己的话</h2>
+      <h2 class="pb-dialog-title" id="custom-dialog-title">添加短语</h2>
       <label class="sr-only" for="custom-input">短语内容</label>
-      <textarea class="pb-dialog-input" id="custom-input" rows="3" placeholder="想说什么就写什么" maxlength="1000"></textarea>
+      <textarea class="pb-dialog-input" id="custom-input" rows="3" placeholder="输入您想说的话" maxlength="1000"></textarea>
       <div class="pb-dialog-actions">
         <button class="pb-dialog-btn" id="custom-cancel" type="button">取消</button>
         <button class="pb-dialog-btn is-confirm" id="custom-save" type="button" disabled>保存</button>
@@ -85,6 +91,7 @@
 
   <script src="../js/settings.js" defer></script>
   <script src="../js/app.js" defer></script>
+  <script src="../js/ui-v7.js" defer></script>
   <script src="../js/phrases.js" defer></script>
   <script src="../js/phrase-board.js" defer></script>
 </body>

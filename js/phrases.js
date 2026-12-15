@@ -4,17 +4,17 @@
    ============================================================ */
 
 var PHRASE_CATEGORIES = [
-  { id: 'all',       icon: '📋', name: '全部' },
-  { id: 'medical',   icon: '🏥', name: '就医' },
-  { id: 'shopping',  icon: '🛒', name: '购物' },
-  { id: 'emergency', icon: '🚨', name: '紧急求助' },
-  { id: 'gov',       icon: '🏛️', name: '政务办事' },
-  { id: 'dining',    icon: '🍽️', name: '餐饮' },
-  { id: 'transport', icon: '🚌', name: '出行交通' },
-  { id: 'work',      icon: '💼', name: '工作职场' },
-  { id: 'phone',     icon: '📞', name: '电话沟通' },
-  { id: 'greetings', icon: '👋', name: '日常问候' },
-  { id: 'common',    icon: '💬', name: '常用表达' }
+  { id: 'all',       name: '全部' },
+  { id: 'medical',   name: '就医' },
+  { id: 'shopping',  name: '购物' },
+  { id: 'emergency', name: '紧急求助' },
+  { id: 'gov',       name: '政务办事' },
+  { id: 'dining',    name: '餐饮' },
+  { id: 'transport', name: '出行交通' },
+  { id: 'work',      name: '工作职场' },
+  { id: 'phone',     name: '电话沟通' },
+  { id: 'greetings', name: '日常问候' },
+  { id: 'common',    name: '常用表达' }
 ];
 
 var PHRASES = [

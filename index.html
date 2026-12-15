@@ -3,13 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>声桥 — 听障沟通与办事支持</title>
-  <meta name="description" content="语音转文字、常用短语、办事准备和沟通偏好卡。不用注册，设置和记录只存在你的设备上；语音识别和朗读由浏览器提供，部分浏览器会联网处理。">
+  <title>声桥 — 沟通与办事支持</title>
+  <meta name="theme-color" content="#FAF8F4">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="声桥 — 沟通与办事支持">
+  <meta property="og:description" content="语音转文字、文字朗读与办事指南。无需注册，记录仅保存在本机；语音识别和朗读由浏览器提供，部分浏览器会联网处理。">
+  <meta property="og:image" content="favicon.svg">
+  <script>(function(){try{var s=JSON.parse(localStorage.getItem('hearingAid_fontSize')),l=JSON.parse(localStorage.getItem('hearingAid_lineHeight'));if([16,18,20,22,24].indexOf(s)>-1)document.documentElement.style.setProperty('--font-size-base',s+'px');if([1.4,1.6,1.8,2].indexOf(l)>-1)document.documentElement.style.setProperty('--line-height-base',String(l));}catch(e){}})();</script>
+  <meta name="description" content="语音转文字、文字朗读与办事指南。无需注册，记录仅保存在本机；语音识别和朗读由浏览器提供，部分浏览器会联网处理。">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#FAF8F4">
   <link rel="stylesheet" href="css/variables.css">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/ui-v7.css">
 </head>
 <body>
   <a href="#main-content" class="sr-only skip-link">跳转到主要内容</a>
@@ -23,7 +30,7 @@
           <circle cx="16" cy="21" r="1.8" fill="#FAF8F4"/>
         </svg>
         <span>声桥</span>
-        <span class="brand-tag">听障沟通与办事支持</span>
+        <span class="brand-tag">沟通与办事支持</span>
       </a>
 
       <button class="nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="打开导航菜单" type="button">
@@ -46,54 +53,51 @@
   <main id="main-content" class="site-main" tabindex="-1">
     <section class="hero">
       <div class="container">
-        <h1 class="hero-title">听不清，也能说清楚。</h1>
-        <p class="hero-sub">对方说的话，会变成字显示在屏幕上。你想说什么，点一下，手机替你说。</p>
-        <div class="hero-actions">
-          <a href="pages/video-call.html" class="btn btn-primary btn-lg">开始对话</a>
+        <div class="hero-card">
+          <p class="hero-eyebrow">语音转文字 · 文字朗读 · 办事指南</p>
+          <h1 class="hero-title">每一句话，<br>都能被看见。</h1>
+          <p class="hero-sub">把声音转成文字，也把文字读出声。</p>
+          <div class="hero-actions">
+            <a href="pages/video-call.html" class="btn btn-primary btn-lg">开始对话</a>
+          </div>
+          <p class="hero-note">无需注册，记录仅保存在本机</p>
         </div>
-        <p class="hero-note">不用注册。你加的短语、设置和最近 50 条字幕只存在这台设备上，换手机不会跟着走。语音识别和朗读由浏览器提供，部分浏览器会联网处理声音和文字。</p>
       </div>
     </section>
 
     <section class="home-modules">
       <div class="container">
-        <h2 class="section-label">从哪件事开始</h2>
-        <div class="index-list">
-          <a class="index-row" href="pages/communicate.html">
-            <span class="index-num" aria-hidden="true">01</span>
-            <span>
-              <span class="index-title">沟通</span>
-              <span class="index-desc">对方说话，手机写成字给你看；你想说什么，点一下，手机替你说。</span>
-            </span>
-            <span class="index-arrow" aria-hidden="true">→</span>
+        <h2 class="section-label">您想先做什么</h2>
+        <a class="module-primary" href="pages/communicate.html">
+          <span class="module-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0E5A52" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z"/><path d="M8.5 11h7M8.5 14.5h4"/></svg></span>
+          <span><span class="module-title">沟通</span><span class="module-desc">实时字幕与文字朗读</span></span>
+          <span class="module-arrow" aria-hidden="true">›</span>
+        </a>
+        <div class="module-grid">
+          <a class="module-card" href="pages/tasks.html">
+            <span class="module-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E5A52" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8.5 8.5h7M8.5 12.5h7M8.5 16.5h4"/></svg></span>
+            <span class="module-title">办事</span><span class="module-desc">就医、办证与日常事务</span>
           </a>
+          <a class="module-card" href="pages/support.html">
+            <span class="module-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A2221B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.6-9.3-9A5.4 5.4 0 0 1 12 6.2 5.4 5.4 0 0 1 21.3 12C19 16.4 12 21 12 21Z"/></svg></span>
+            <span class="module-title">求助</span><span class="module-desc">紧急联系与官方渠道</span>
+          </a>
+        </div>
+        <a class="module-row" href="pages/for-others.html">
+          <span class="module-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0E5A52" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19.5c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 15c2.2.2 3.6 1.6 4 4"/></svg></span>
+          <span><span class="module-title">家人朋友</span><span class="module-desc">让家人朋友更懂如何与您沟通</span></span>
+          <span class="module-arrow" aria-hidden="true">›</span>
+        </a>
+      </div>
+    </section>
 
-          <a class="index-row" href="pages/tasks.html">
-            <span class="index-num" aria-hidden="true">02</span>
-            <span>
-              <span class="index-title">办事</span>
-              <span class="index-desc">看病、办证、上班、上课。要问的话先找好，到了直接点。</span>
-            </span>
-            <span class="index-arrow" aria-hidden="true">→</span>
-          </a>
-
-          <a class="index-row" href="pages/support.html">
-            <span class="index-num" aria-hidden="true">03</span>
-            <span>
-              <span class="index-title">求助</span>
-              <span class="index-desc">去哪里问、政策怎么核实。官方渠道和核实方法都在这一页。</span>
-            </span>
-            <span class="index-arrow" aria-hidden="true">→</span>
-          </a>
-
-          <a class="index-row" href="pages/for-others.html">
-            <span class="index-num" aria-hidden="true">04</span>
-            <span>
-              <span class="index-title">家人朋友</span>
-              <span class="index-desc">转给他们看，告诉他们怎么和你说话、怎么配合你。</span>
-            </span>
-            <span class="index-arrow" aria-hidden="true">→</span>
-          </a>
+    <section class="home-phrases">
+      <div class="container">
+        <h2 class="section-label">常用话</h2>
+        <div class="phrase-chips">
+          <a href="pages/phrases.html">谢谢您</a>
+          <a href="pages/phrases.html">请您写下来给我看</a>
+          <a href="pages/phrases.html">请您说慢一些，谢谢</a>
         </div>
       </div>
     </section>
@@ -120,5 +124,4 @@
 
   <script src="js/settings.js" defer></script>
   <script src="js/app.js" defer></script>
-</body>
-</html>
+  <script src="js/ui-v7.js" defer></script>

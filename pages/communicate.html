@@ -4,12 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>沟通 — 声桥</title>
-  <meta name="description" content="语音字幕、常用话和紧急求助，按场合选一个入口。">
+  <meta name="theme-color" content="#FAF8F4">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="沟通 — 声桥">
+  <meta property="og:description" content="实时字幕、常用话与紧急求助。">
+  <meta property="og:image" content="../favicon.svg">
+  <script>(function(){try{var s=JSON.parse(localStorage.getItem('hearingAid_fontSize')),l=JSON.parse(localStorage.getItem('hearingAid_lineHeight'));if([16,18,20,22,24].indexOf(s)>-1)document.documentElement.style.setProperty('--font-size-base',s+'px');if([1.4,1.6,1.8,2].indexOf(l)>-1)document.documentElement.style.setProperty('--line-height-base',String(l));}catch(e){}})();</script>
+  <meta name="description" content="实时字幕、常用话与紧急求助。">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="../manifest.webmanifest">
   <meta name="theme-color" content="#FAF8F4">
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/ui-v7.css">
 </head>
 <body>
   <a href="#main-content" class="sr-only skip-link">跳转到主要内容</a>
@@ -22,7 +29,7 @@
           <circle cx="16" cy="21" r="1.8" fill="#FAF8F4"/>
         </svg>
         <span>声桥</span>
-        <span class="brand-tag">听障沟通与办事支持</span>
+        <span class="brand-tag">沟通与办事支持</span>
       </a>
       <button class="nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="打开导航菜单" type="button"><span class="nav-icon" aria-hidden="true"></span></button>
       <nav class="site-nav" id="main-nav" aria-label="主导航">
@@ -45,7 +52,7 @@
           <a href="../index.html">首页</a><span aria-hidden="true">/</span><span aria-current="page">沟通</span>
         </nav>
         <h1 class="page-title">沟通</h1>
-        <p class="page-subtitle">按场合选一个入口，点进去就是那一件事，不用再找。</p>
+        <p class="page-subtitle">实时字幕、常用话与紧急求助。</p>
       </div>
 
       <div class="index-list">
@@ -53,7 +60,7 @@
           <span class="index-num" aria-hidden="true">01</span>
           <span>
             <span class="index-title">听对方说</span>
-            <span class="index-desc">对方说话，手机上出字，一句一句留着，可以往上翻。适合面对面、窗口、诊室这种安静的地方。</span>
+            <span class="index-desc">实时字幕，可回看记录。</span>
           </span>
           <span class="index-arrow" aria-hidden="true">→</span>
         </a>
@@ -62,7 +69,7 @@
           <span class="index-num" aria-hidden="true">02</span>
           <span>
             <span class="index-title">常用话</span>
-            <span class="index-desc">按场景分好的现成句子，点一下就念出来，也可以加自己的话。</span>
+            <span class="index-desc">点选即可朗读，可添加自己的短语。</span>
           </span>
           <span class="index-arrow" aria-hidden="true">→</span>
         </a>
@@ -71,7 +78,7 @@
           <span class="index-num" aria-hidden="true">03</span>
           <span>
             <span class="index-title">紧急求助</span>
-            <span class="index-desc">几句话就能开口求助，也可以整屏放大给对方看。</span>
+            <span class="index-desc">朗读或大屏显示求助短语。</span>
           </span>
           <span class="index-arrow" aria-hidden="true">→</span>
         </a>
@@ -79,8 +86,8 @@
         <a class="index-row" href="#phone">
           <span class="index-num" aria-hidden="true">04</span>
           <span>
-            <span class="index-title">打电话怎么办</span>
-            <span class="index-desc">电话里听不清，可以改成发短信或微信文字。这里有现成的话，复制就能发。</span>
+            <span class="index-title">电话沟通</span>
+            <span class="index-desc">改用短信或微信文字沟通。</span>
           </span>
           <span class="index-arrow" aria-hidden="true">→</span>
         </a>
@@ -89,36 +96,36 @@
           <span class="index-num" aria-hidden="true">05</span>
           <span>
             <span class="index-title">沟通偏好卡</span>
-            <span class="index-desc">把「请写字」「请面对我」这些话做成一张卡，可以给对方看，也可以打印出来。</span>
+            <span class="index-desc">出示或打印您的沟通需求。</span>
           </span>
           <span class="index-arrow" aria-hidden="true">→</span>
         </a>
       </div>
 
       <section class="section" id="phone">
-        <h2 class="section-title">打电话怎么办</h2>
-        <p class="section-intro">电话里的声音现在还转不成字。要打电话时，先发一条文字把情况说清楚，再请对方用短信或微信回复。</p>
+        <h2 class="section-title">电话沟通</h2>
+        <p class="section-intro">通话暂不支持转文字。请先发送文字说明，再请对方以文字回复。</p>
         <div class="info-list">
           <article>
             <h3>先说明情况</h3>
-            <p>我听力不便，听不清电话。麻烦你用短信或微信文字回复我，谢谢。</p>
+            <p>您好，我听不见声音。请您用短信或微信文字回复我，谢谢。</p>
             <div class="inline-actions no-print">
-              <button class="btn btn-secondary btn-sm" type="button" data-copy-text="我听力不便，听不清电话。麻烦你用短信或微信文字回复我，谢谢。">复制这句话</button>
+              <button class="btn btn-secondary btn-sm" type="button" data-copy-text="您好，我听不见声音。请您用短信或微信文字回复我，谢谢。">复制</button>
             </div>
           </article>
           <article>
             <h3>问一件事</h3>
-            <p>我想咨询一件事，电话里说不清楚。方便的话请发文字给我，我看到就回。</p>
+            <p>您好，我想咨询一件事。请您以文字回复，我看到后会及时回复，谢谢。</p>
             <div class="inline-actions no-print">
-              <button class="btn btn-secondary btn-sm" type="button" data-copy-text="我想咨询一件事，电话里说不清楚。方便的话请发文字给我，我看到就回。">复制这句话</button>
+              <button class="btn btn-secondary btn-sm" type="button" data-copy-text="您好，我想咨询一件事。请您以文字回复，我看到后会及时回复，谢谢。">复制</button>
             </div>
           </article>
           <article>
             <h3>请对方帮忙转达</h3>
-            <p>麻烦你帮我转告他：我听力不便，请用文字和我联系。</p>
+            <p>麻烦您帮我转告：我听不见声音，请用文字与我联系，谢谢。</p>
             <div class="inline-actions no-print">
-              <button class="btn btn-secondary btn-sm" type="button" data-copy-text="麻烦你帮我转告他：我听力不便，请用文字和我联系。">复制这句话</button>
-              <a class="btn btn-ghost btn-sm" href="sms:">打开短信</a>
+              <button class="btn btn-secondary btn-sm" type="button" data-copy-text="麻烦您帮我转告：我听不见声音，请用文字与我联系，谢谢。">复制</button>
+              <a class="btn btn-ghost btn-sm" href="sms:">发送短信</a>
             </div>
           </article>
         </div>
@@ -126,7 +133,7 @@
 
       <div class="disclaimer-banner">
         <strong>关于隐私</strong>
-        语音识别和朗读用的是浏览器自带的功能，部分浏览器会联网处理声音和文字，过程由浏览器决定。聊到病情、证件、金额时，先看看周围是否安全。短语、设置和最近 50 条字幕记录只存在这台手机上。
+        语音识别和朗读由浏览器提供，部分浏览器会联网处理。涉及病情、证件或金额时，请先确认周围环境安全。短语、设置与最近 50 条字幕记录仅保存在本机。
       </div>
     </div>
   </main>
@@ -143,5 +150,6 @@
 
   <script src="../js/settings.js" defer></script>
   <script src="../js/app.js" defer></script>
+  <script src="../js/ui-v7.js" defer></script>
 </body>
 </html>
