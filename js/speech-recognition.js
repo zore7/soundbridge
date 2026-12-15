@@ -14,10 +14,10 @@ var SpeechRec = (function () {
 
   var FATAL_MESSAGES = {
     network: '语音服务连不上。换个浏览器试试（比如 Edge），或者用打字和短语。',
-    'not-allowed': '麦克风没被允许。请在浏览器设置里允许麦克风，再点收听。',
+    'not-allowed': '麦克风权限未开启。请在浏览器设置中允许后重试。',
     'audio-capture': '没找到能用的麦克风。',
     'service-not-allowed': '这个浏览器不让网页用语音识别。换个浏览器试试（比如 Edge）。',
-    'language-not-supported': '这个浏览器不支持中文语音识别。换个浏览器试试（比如 Edge）。'
+    'language-not-supported': '当前浏览器不支持中文语音识别。'
   };
 
   function _fireResult(text, isFinal) { if (typeof _resultCb === 'function') _resultCb(text, !!isFinal); }
@@ -36,7 +36,7 @@ var SpeechRec = (function () {
     var rec = new _SpeechRecCtor();
     rec.lang = 'zh-CN'; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
     _startedAt = Date.now();
-    rec.onstart = function () { _fireState('listening', '正在聆听，请开始说话'); };
+    rec.onstart = function () { _fireState('listening', '正在聆听…'); };
     rec.onresult = function (event) {
       _gotResult = true; _quickEnds = 0;
       var interim = '';
@@ -81,26 +81,26 @@ var SpeechRec = (function () {
     try { rec.start(); _listening = true; }
     catch (e) {
       _instance = null;
-      _fail('start-failed', '语音识别启动失败。请稍后再点一次收听。');
+      _fail('start-failed', '语音识别启动失败，请重试。');
     }
   }
 
   function start() {
     if (!_isSupported()) {
-      _fireError('unsupported', '这个浏览器不支持语音识别，请用短语或打字回话。');
-      _fireState('error', '这个浏览器不支持语音识别，请用短语或打字回话。');
+      _fireError('unsupported', '当前浏览器不支持语音识别。');
+      _fireState('error', '当前浏览器不支持语音识别。');
       return;
     }
     if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
       _fireError('https-required', '请用 https 地址打开这个页面，才能用语音识别。');
-      _fireState('error', '请用 https 地址打开这个页面，才能用语音识别。');
+      _fireState('error', '语音识别需要 HTTPS 连接。');
       return;
     }
     if (_listening) return;
     if (window.speechSynthesis) window.speechSynthesis.cancel();
     if (_instance) { var old = _instance; _instance = null; old.onend = null; old.onerror = null; try { old.abort(); } catch (e) {} }
     _want = true; _fatal = false; _quickEnds = 0; _gotResult = false;
-    _fireState('starting', '正在启动语音识别');
+    _fireState('starting', '正在启动…');
     _newSession();
   }
 
@@ -122,10 +122,8 @@ var SpeechRec = (function () {
     stop: stop,
     toggle: function () { if (_listening || _want) stop(); else start(); },
     isActive: function () { return _listening || _want; },
-    setTab: function () {},
     onResult: function (fn) { _resultCb = fn; },
     onError: function (fn) { _errorCb = fn; },
-    onState: function (fn) { _stateCb = fn; },
-    destroy: function () { stop(); _resultCb = null; _errorCb = null; _stateCb = null; }
+    onState: function (fn) { _stateCb = fn; }
   };
 })();

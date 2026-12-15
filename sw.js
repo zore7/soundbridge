@@ -1,5 +1,5 @@
 /* Offline cache. Bump CACHE when anything in PRECACHE changes. */
-var CACHE = 'soundbridge-2026-12-15-2';
+var CACHE = 'soundbridge-2026-12-15-ui-v7-2';
 var PRECACHE = [
   './',
   'index.html',
@@ -12,8 +12,10 @@ var PRECACHE = [
   'css/phrases.css',
   'css/board.css',
   'css/scenes.css',
+  'css/ui-v7.css',
   'js/settings.js',
   'js/app.js',
+  'js/ui-v7.js',
   'js/phrases.js',
   'js/guides.js',
   'js/speech-recognition.js',

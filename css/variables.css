@@ -10,7 +10,7 @@
 @font-face {
   font-family: 'Plus Jakarta Sans';
   font-style: normal;
-  font-weight: 500;
+  font-weight: 500 700;
   font-display: swap;
   src: url('../fonts/jakarta-500.woff2') format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
@@ -34,37 +34,11 @@
   --danger: #A2221B;
   --danger-wash: #FBEEEC;
 
-  --color-primary: var(--accent);
-  --color-primary-hover: var(--accent-deep);
-  --color-primary-dark: var(--accent-deep);
-  --color-primary-soft: var(--accent-wash);
-  --color-secondary: var(--accent);
-  --color-secondary-hover: var(--accent-deep);
-  --color-secondary-dark: var(--accent-deep);
-  --color-accent: var(--accent);
-  --color-accent-dark: var(--accent-deep);
-  --color-amber-dark: #8A5A00;
-  --color-bg-warm: var(--surface-sunk);
-  --color-success: var(--accent);
-  --color-success-light: var(--accent-wash);
-  --color-danger: var(--danger);
-  --color-danger-light: var(--danger-wash);
-  --color-text: var(--ink);
-  --color-text-secondary: var(--ink-2);
-  --color-text-inverse: #FFFFFF;
-  --color-bg: var(--paper);
-  --color-bg-alt: var(--surface);
-  --color-surface-muted: var(--surface-sunk);
-  --color-border: var(--line);
-  --color-border-strong: var(--line-strong);
-  --color-overlay: rgba(20, 24, 27, 0.45);
-  --color-nav-bg: var(--paper);
+  --overlay: rgba(20, 24, 27, 0.45);
 
   --font-size-base: 18px;
   --line-height-base: 1.6;
   --font-family-body: "Plus Jakarta Sans", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-family-heading: var(--font-family-body);
-  --font-family: var(--font-family-body);
 
   --tap-min: 48px;
   --space-2xs: 2px;
@@ -77,7 +51,6 @@
   --space-3xl: 48px;
   --space-4xl: 64px;
 
-  --radius-xs: 4px;
   --radius-sm: 8px;
   --radius-md: 10px;
   --radius-lg: 14px;
@@ -87,17 +60,6 @@
   --shadow-sm: 0 1px 2px rgba(22, 25, 28, 0.06);
   --shadow-md: 0 8px 24px rgba(22, 25, 28, 0.08);
   --shadow-lg: 0 24px 48px rgba(22, 25, 28, 0.16);
-  --shadow-hard-sm: var(--shadow-sm);
-  --shadow-hard-md: var(--shadow-sm);
-  --shadow-hard-lg: var(--shadow-md);
-  --shadow-hard-xl: var(--shadow-md);
-  --shadow-btn: none;
-  --shadow-btn-hover: none;
-  --shadow-btn-active: none;
-  --shadow-card-hover: none;
-  --shadow-mobile: var(--shadow-sm);
-  --border-card: 1px solid var(--line);
-  --border-input: 1px solid var(--line-strong);
 
   /* One easing family, three durations. */
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
@@ -105,7 +67,6 @@
   --duration-base: 180ms;
   --duration-slow: 240ms;
   --transition-fast: var(--duration-fast) var(--ease);
+  --transition-base: var(--duration-base) var(--ease);
   --transition-normal: var(--duration-base) var(--ease);
-  --transition-elastic: var(--duration-base) var(--ease);
-  --transition-bounce: var(--duration-base) var(--ease);
 }

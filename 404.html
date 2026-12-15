@@ -4,11 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>页面没找到 — 声桥</title>
+  <meta name="description" content="声桥：沟通与办事支持。">
   <meta name="theme-color" content="#FAF8F4">
+  <script>(function(){try{var s=JSON.parse(localStorage.getItem('hearingAid_fontSize')),l=JSON.parse(localStorage.getItem('hearingAid_lineHeight'));if([16,18,20,22,24].indexOf(s)>-1)document.documentElement.style.setProperty('--font-size-base',s+'px');if([1.4,1.6,1.8,2].indexOf(l)>-1)document.documentElement.style.setProperty('--line-height-base',String(l));}catch(e){}})();</script>
   <link rel="manifest" id="manifest-link" href="manifest.webmanifest">
   <style>
     * { box-sizing: border-box; }
-    html { font-size: 18px; scrollbar-gutter: stable both-edges; }
+    html { font-size: var(--font-size-base,18px); scrollbar-gutter: stable both-edges; }
     body {
       margin: 0;
       min-height: 100vh;
@@ -39,14 +41,14 @@
       font-weight: 600;
     }
     .btn:hover { background: #0A463F; }
-    .btn-plain { background: #fff; color: #16191C; border: 1px solid #CFC8BA; }
+    .btn-plain { background: #fff; color: #16191C; border: 1px solid #8A8172; }
     .btn-plain:hover { background: #fff; border-color: #16191C; }
   </style>
 </head>
 <body>
   <main>
     <h1>这一页不在了</h1>
-    <p>链接可能改过。回首页，或者直接去沟通和办事。</p>
+    <p>链接可能已变更。</p>
     <div>
       <a class="btn" id="link-home" href="index.html">回首页</a>
       <a class="btn btn-plain" id="link-communicate" href="pages/video-call.html">快速沟通</a>
