@@ -4,12 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>紧急求助 — 声桥</title>
-  <meta name="description" content="紧急时候可以直接念出来的几句话，也可以整屏放大给对方看。">
+  <meta name="theme-color" content="#FAF8F4">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="紧急求助 — 声桥">
+  <meta property="og:description" content="紧急求助短语，可朗读或大屏显示。">
+  <meta property="og:image" content="../favicon.svg">
+  <script>(function(){try{var s=JSON.parse(localStorage.getItem('hearingAid_fontSize')),l=JSON.parse(localStorage.getItem('hearingAid_lineHeight'));if([16,18,20,22,24].indexOf(s)>-1)document.documentElement.style.setProperty('--font-size-base',s+'px');if([1.4,1.6,1.8,2].indexOf(l)>-1)document.documentElement.style.setProperty('--line-height-base',String(l));}catch(e){}})();</script>
+  <meta name="description" content="紧急求助短语，可朗读或大屏显示。">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/phrases.css">
   <link rel="stylesheet" href="../css/board.css">
+  <link rel="stylesheet" href="../css/ui-v7.css">
 </head>
 <body class="pb-page">
   <a href="#main-content" class="sr-only skip-link">跳转到主要内容</a>
@@ -18,7 +25,7 @@
       <a class="site-title" href="../index.html" aria-label="声桥 首页">
         <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="#0E5A52"/><path d="M9 20.5c0-4 3.2-6.5 7-6.5s7 2.5 7 6.5" fill="none" stroke="#FAF8F4" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="21" r="1.8" fill="#FAF8F4"/></svg>
         <span>声桥</span>
-        <span class="brand-tag">听障沟通与办事支持</span>
+        <span class="brand-tag">沟通与办事支持</span>
       </a>
       <button class="nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="打开导航菜单" type="button"><span class="nav-icon" aria-hidden="true"></span></button>
       <nav class="site-nav" id="main-nav" aria-label="主导航">
@@ -41,32 +48,32 @@
           <a href="../index.html">首页</a><span aria-hidden="true">/</span><a href="communicate.html">沟通</a><span aria-hidden="true">/</span><span aria-current="page">紧急求助</span>
         </nav>
         <h1 class="page-title">紧急求助</h1>
-        <p class="page-subtitle">点一下就念出来。声音小的时候，点「大屏」把字放大给对方看。</p>
+        <p class="page-subtitle">点选即可朗读，或大屏显示。</p>
       </div>
 
       <div class="disclaimer-banner">
-        <strong>先说明</strong>
-        有生命危险时，请立刻拨打 120（急救）或 110（报警），不要只靠这个页面。
+        <strong>请注意</strong>
+        如遇生命危险，请立即拨打 120 或 110。
       </div>
 
-      <div class="pb-note-stack" id="emergency-list" aria-label="紧急求助句子"></div>
+      <div class="pb-note-stack" id="emergency-list"></div>
 
       <section class="section">
-        <h2 class="section-title">电话打不通怎么办</h2>
-        <p class="section-intro">把下面这几句话复制下来，发给身边的人，或者直接把手机递给对方看。</p>
+        <h2 class="section-title">无法通话时</h2>
+        <p class="section-intro">复制以下短语，发送给身边的人，或出示给对方。</p>
         <div class="info-list">
           <article>
-            <h3>请人帮忙打电话</h3>
-            <p>我听不见，请帮我拨打 120，谢谢。</p>
+            <h3>请他人协助拨打</h3>
+            <p>您好，我听不见声音。请您帮我拨打 120，谢谢。</p>
             <div class="inline-actions no-print">
-              <button class="btn btn-secondary btn-sm" type="button" data-copy-text="我听不见，请帮我拨打 120，谢谢。">复制这句话</button>
+              <button class="btn btn-secondary btn-sm" type="button" data-copy-text="您好，我听不见声音。请您帮我拨打 120，谢谢。">复制</button>
             </div>
           </article>
           <article>
-            <h3>说清自己的情况</h3>
-            <p>我是听障人士，听不到声音。有事请写下来或打字给我看。</p>
+            <h3>说明沟通需求</h3>
+            <p>您好，我听不见声音。请您写下来，或打字给我看，谢谢。</p>
             <div class="inline-actions no-print">
-              <button class="btn btn-secondary btn-sm" type="button" data-copy-text="我是听障人士，听不到声音。有事请写下来或打字给我看。">复制这句话</button>
+              <button class="btn btn-secondary btn-sm" type="button" data-copy-text="您好，我听不见声音。请您写下来，或打字给我看，谢谢。">复制</button>
             </div>
           </article>
         </div>
@@ -76,7 +83,7 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>这一页不保存你的输入。朗读由浏览器提供，部分浏览器会联网处理文字。</p>
+      <p>本页不保存输入。朗读由浏览器提供，部分浏览器会联网处理文字。</p>
       <ul class="footer-links">
         <li><a href="communicate.html">沟通</a></li>
         <li><a href="https://github.com/zore7/soundbridge/issues" target="_blank" rel="noopener noreferrer">提建议</a></li>
@@ -84,12 +91,12 @@
     </div>
   </footer>
 
-  <div class="vc-board" id="board" role="dialog" aria-modal="true" aria-label="给对方看" hidden>
+  <div class="vc-board" id="board" role="dialog" aria-modal="true" aria-label="大屏显示" hidden>
     <div class="vc-board-inner">
       <div class="vc-board-text" id="board-text"></div>
       <p class="vc-board-status" id="board-status" aria-live="polite"></p>
       <div class="vc-board-actions">
-        <button class="vc-board-btn" id="board-copy" type="button">复制这句话</button>
+        <button class="vc-board-btn" id="board-copy" type="button">复制</button>
         <button class="vc-board-btn" id="board-close" type="button">收起</button>
       </div>
     </div>
@@ -97,6 +104,7 @@
 
   <script src="../js/settings.js" defer></script>
   <script src="../js/app.js" defer></script>
+  <script src="../js/ui-v7.js" defer></script>
   <script src="../js/emergency-page.js" defer></script>
 </body>
 </html>

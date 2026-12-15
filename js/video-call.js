@@ -29,11 +29,11 @@ function speakText(text) {
 
 /* ---------- Voice state: the orb and the words under it ---------- */
 var VOICE_TEXT = {
-  idle: '还没开始听。点下面的麦克风。',
+  idle: '尚未开始。点击麦克风开始聆听。',
   starting: '正在启动…',
-  listening: '正在听，说话吧。',
-  receiving: '听到了，正在转成字…',
-  retry: '没听到声音，正在继续听…',
+  listening: '正在聆听…',
+  receiving: '对方说话中…',
+  retry: '未识别到语音，继续聆听…',
   error: ''
 };
 function setVoiceState(state, message) {
@@ -74,7 +74,7 @@ function renderSavedCaptions() {
   clearHint();
   var divider = document.createElement('li');
   divider.className = 'vc-cap';
-  divider.innerHTML = '<span class="vc-cap-time">上次</span><span class="vc-cap-text">' + list.length + ' 条记录，可以继续往上翻</span>';
+  divider.innerHTML = '<span class="vc-cap-time">历史记录</span><span class="vc-cap-text">' + list.length + ' 条</span>';
   log.appendChild(divider);
   list.forEach(function (item) { log.appendChild(makeCaptionNode(item, false)); });
   log.scrollTop = log.scrollHeight;
@@ -116,12 +116,12 @@ function captionText() {
 }
 function copyCaptions() {
   var text = captionText();
-  if (!text) { showBanner('还没有可复制的内容', 'info'); return; }
+  if (!text) { showBanner('暂无可复制内容。', 'info'); return; }
   copyText(text);
 }
 function exportCaptions() {
   var text = captionText();
-  if (!text) { showBanner('还没有可导出的内容', 'info'); return; }
+  if (!text) { showBanner('暂无可导出内容。', 'info'); return; }
   var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
   var a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -130,7 +130,7 @@ function exportCaptions() {
   a.click();
   a.remove();
   setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-  showBanner('已导出文字文件', 'success');
+  showBanner('已导出。', 'success');
   vibrate(30);
 }
 function clearCaptions() {
@@ -141,10 +141,10 @@ function clearCaptions() {
     var hint = document.createElement('p');
     hint.className = 'vc-cap-hint';
     hint.id = 'caption-hint';
-    hint.textContent = '对方说的话会一句一句留在这里，可以往回翻。最近 50 条字幕会保存在这台手机上，可以在下方清空。';
+    hint.textContent = '字幕将显示在这里。最近 50 条记录保存在本机。';
     log.appendChild(hint);
     saveCaptionLog([]);
-    showBanner('对话记录已清空', 'success');
+    showBanner('记录已清空。', 'success');
   };
   if (typeof openDialog === 'function') {
     var content = document.createElement('div');
@@ -170,18 +170,18 @@ function syncMicButton() {
   btn.textContent = active ? '■' : '🎤';
   btn.setAttribute('aria-pressed', String(active));
   btn.setAttribute('aria-label', active ? '停止收听' : '开始收听');
-  if (label) label.textContent = active ? '正在听' : '点一下开始听';
+  if (label) label.textContent = active ? '正在聆听…' : '开始聆听';
 }
 var PRIVACY_NOTICE_KEY = 'hearingAid_privacy_notice_seen';
 function startListening() {
   if (typeof SpeechRec === 'undefined') return;
-  if (!SpeechRec.isSupported()) { showBanner('这个浏览器不支持语音识别，请用打字或短语', 'error'); return; }
+  if (!SpeechRec.isSupported()) { showBanner('当前浏览器不支持语音识别。', 'error'); return; }
   /* 首次收听时提醒一次：识别由浏览器提供，可能联网；字幕记录存本机。 */
   if (!SpeechRec.isActive()) {
     var seen = false;
     try { seen = localStorage.getItem(PRIVACY_NOTICE_KEY) === '1'; } catch (e) {}
     if (!seen) {
-      showBanner('提醒：语音识别由浏览器提供，部分浏览器会联网处理声音。字幕记录会保存在这台手机上。', 'info', 7000);
+      showBanner('语音识别由浏览器提供，部分浏览器会联网处理。记录保存在本机。', 'info', 7000);
       try { localStorage.setItem(PRIVACY_NOTICE_KEY, '1'); } catch (e) {}
     }
   }
@@ -227,10 +227,6 @@ function switchTab(name, focusTab) {
     pane.hidden = !active;
   });
   vcState.tab = name;
-  if (name === 'say') {
-    var input = document.getElementById('reply-input');
-    if (input) input.focus();
-  }
   if (focusTab) document.getElementById('tab-' + name).focus();
 }
 
@@ -250,16 +246,16 @@ function sendReply() {
     SpeechRec.stop();
     stoppedListening = true;
     syncMicButton();
-    setVoiceState('idle', '已停止收听。朗读结束后，点麦克风可以继续听。');
+    setVoiceState('idle', '已停止聆听。');
   }
   var result = speakText(text);
   var status;
   if (result === 'spoken') {
-    status = (stoppedListening ? '已停止收听，避免手机听见自己的朗读。' : '') + '正在朗读，也整屏显示给对方看。';
+    status = '正在朗读…';
   } else if (result === 'disabled') {
-    status = '朗读已关闭，已整屏显示给对方看。';
+    status = '朗读已关闭。';
   } else {
-    status = '这个浏览器不能朗读，已整屏显示给对方看。';
+    status = '当前浏览器不支持朗读。';
   }
   showBoard(text, status);
   vibrate(20);
@@ -275,9 +271,9 @@ function bindEvents() {
     document.getElementById('tab-' + t).addEventListener('click', function () { switchTab(t); });
   });
   document.querySelector('.vc-tabs').addEventListener('keydown', function (event) {
-    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+    if (['ArrowRight','ArrowLeft','Home','End'].indexOf(event.key) === -1) return;
     var idx = VC_TABS.indexOf(vcState.tab || 'listen');
-    var next = event.key === 'ArrowRight' ? (idx + 1) % VC_TABS.length : (idx + VC_TABS.length - 1) % VC_TABS.length;
+    var next = event.key === 'Home' ? 0 : event.key === 'End' ? VC_TABS.length - 1 : event.key === 'ArrowRight' ? (idx + 1) % VC_TABS.length : (idx + VC_TABS.length - 1) % VC_TABS.length;
     event.preventDefault();
     switchTab(VC_TABS[next], true);
   });

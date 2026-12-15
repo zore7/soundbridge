@@ -1,5 +1,5 @@
 /* 常用话 page: sticky-note cards. Tap a note to read it out loud, star it to keep it close. */
-var pbState = { speakerEnabled: true, category: '__fav__', query: '' };
+var pbState = { speakerEnabled: loadJSON('hearingAid_speaker_enabled', true) !== false, category: '__fav__', query: '' };
 var CUSTOM_PHRASES_KEY = 'hearingAid_custom_phrases';
 var RECENT_KEY = 'hearingAid_recent_phrases';
 var RECENT_LIMIT = 20;
@@ -40,15 +40,15 @@ function pushRecent(text, id) {
 function ttsSupported() {
   return typeof sbTtsSupported === "function" && sbTtsSupported();
 }
-function speakText(text) {
-  var result = typeof sbSpeakText === "function" ? sbSpeakText(text, pbState.speakerEnabled) : "unsupported";
+function speakText(text, onDone) {
+  var result = typeof sbSpeakText === "function" ? sbSpeakText(text, pbState.speakerEnabled, onDone) : "unsupported";
   if (result !== "spoken" && typeof sbTtsFeedback === "function") sbTtsFeedback(result);
   return result;
 }
 function phraseSayLabel(text) {
-  if (!ttsSupported()) return '这句话是：' + text + '（这个浏览器不能朗读）';
-  if (!pbState.speakerEnabled) return '朗读已关闭，这句话是：' + text;
-  return '念出来：' + text;
+  if (!ttsSupported()) return text;
+  if (!pbState.speakerEnabled) return text;
+  return '朗读：' + text;
 }
 function refreshSayLabels() {
   document.querySelectorAll('.pb-note-text').forEach(function (btn) {
@@ -58,6 +58,7 @@ function refreshSayLabels() {
 
 function toggleSpeaker() {
   pbState.speakerEnabled = !pbState.speakerEnabled;
+  try { localStorage.setItem('hearingAid_speaker_enabled', JSON.stringify(pbState.speakerEnabled)); } catch (e) {}
   if (!pbState.speakerEnabled && window.speechSynthesis) window.speechSynthesis.cancel();
   var btn = document.getElementById('btn-speaker');
   if (btn) {
@@ -74,14 +75,15 @@ function toggleFav(id, text) {
   if (typeof toggleFavorite !== 'function') return;
   var now = toggleFavorite(id, 'phrase');
   if (now) pushRecent(text, id);
-  showBanner(now ? '已加入常用' : '已取消常用', 'success');
+  showBanner(now ? '已加入常用。' : '已取消常用。', 'success');
   renderBoard();
 }
 
 function expandQuery(query) {
   var tokens = [query];
-  var extra = SEARCH_ALIASES[query];
-  if (extra) tokens = tokens.concat(extra);
+  Object.keys(SEARCH_ALIASES).forEach(function (key) {
+    if (query.indexOf(key) > -1 || key.indexOf(query) > -1) tokens = tokens.concat(SEARCH_ALIASES[key]);
+  });
   return tokens;
 }
 function matchPhrase(text, query) {
@@ -128,7 +130,7 @@ function renderChips() {
     if (cat.id !== 'all') items.push({ id: cat.id, name: cat.name });
   });
   items.push({ id: 'all', name: '全部' });
-  items.push({ id: '__custom__', name: '我的短语 (' + loadCustomPhrases().length + ')' });
+  items.push({ id: '__custom__', name: '我的短语 ' + loadCustomPhrases().length });
   items.forEach(function (cat) {
     var btn = document.createElement('button');
     btn.type = 'button';
@@ -153,10 +155,10 @@ function renderBoard() {
     var empty = document.createElement('p');
     empty.className = 'pb-empty';
     empty.textContent = pbState.category === '__custom__' && !pbState.query
-      ? '还没有自己的话，点「添加自己的话」加一句。'
+      ? '暂无自定义短语。点击「添加短语」新增。'
       : pbState.category === '__fav__' && !pbState.query
-        ? '还没有常用的话。点便签右边的 ☆ 就能加进来。'
-        : '没有找到这句话，换个词试试。';
+        ? '暂无常用短语。点击 ☆ 加入常用。'
+        : '未找到相关短语，请更换关键词。';
     stack.appendChild(empty);
     return;
   }
@@ -173,10 +175,10 @@ function renderBoard() {
     say.dataset.text = card.text;
     say.setAttribute('aria-label', phraseSayLabel(card.text));
     say.addEventListener('click', function () {
-      speakText(card.text);
-      pushRecent(card.text, card.id || phraseId(card));
       note.classList.add('is-speaking');
-      setTimeout(function () { note.classList.remove('is-speaking'); }, 200);
+      var done = function () { note.classList.remove('is-speaking'); };
+      if (speakText(card.text, done) !== 'spoken') done();
+      pushRecent(card.text, card.id || phraseId(card));
     });
 
     var side = document.createElement('div');
@@ -199,8 +201,12 @@ function renderBoard() {
       del.textContent = '删除';
       del.setAttribute('aria-label', '删除：' + card.text);
       del.addEventListener('click', function () {
-        saveCustomPhrases(loadCustomPhrases().filter(function (item) { return item.id !== card.id; }));
+        var before = loadCustomPhrases();
+        saveCustomPhrases(before.filter(function (item) { return item.id !== card.id; }));
         renderBoard();
+        if (typeof sbSnackbar === 'function') {
+          sbSnackbar('已删除。', '撤销', function () { saveCustomPhrases(before); renderBoard(); sbToast('已恢复。'); });
+        }
       });
       side.appendChild(del);
     }
@@ -229,7 +235,7 @@ function saveCustomPhrase() {
   var list = loadCustomPhrases();
   list.push({ id: Date.now(), text: text });
   if (!saveCustomPhrases(list)) {
-    input.setCustomValidity('保存失败，请检查浏览器存储空间');
+    input.setCustomValidity('保存失败，请重试。');
     input.reportValidity();
     return;
   }
@@ -237,7 +243,7 @@ function saveCustomPhrase() {
   pbState.category = '__custom__';
   closeCustomDialog();
   renderBoard();
-  showBanner('已保存这句话', 'success');
+  showBanner('已保存。', 'success');
 }
 
 function initPhraseBoard() {
@@ -245,12 +251,19 @@ function initPhraseBoard() {
   var favs = (typeof getFavorites === 'function' ? getFavorites('phrase') : []);
   if (!favs.length && pbState.category === '__fav__') pbState.category = 'all';
   renderBoard();
+  if (!pbState.speakerEnabled) {
+    var speakerBtn0 = document.getElementById('btn-speaker');
+    speakerBtn0.textContent = '朗读关';
+    speakerBtn0.setAttribute('aria-pressed', 'false');
+    speakerBtn0.setAttribute('aria-label', '开启语音朗读');
+    refreshSayLabels();
+  }
   if (!ttsSupported()) {
     var speakerBtn = document.getElementById('btn-speaker');
     speakerBtn.disabled = true;
     speakerBtn.textContent = '朗读不可用';
     speakerBtn.setAttribute('aria-pressed', 'false');
-    speakerBtn.setAttribute('aria-label', '这个浏览器不支持朗读');
+    speakerBtn.setAttribute('aria-label', '当前浏览器不支持朗读');
     pbState.speakerEnabled = false;
     refreshSayLabels();
   }

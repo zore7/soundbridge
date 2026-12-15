@@ -205,7 +205,7 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-xl);
-  background: var(--color-overlay);
+  background: var(--overlay);
 }
 .pb-dialog-overlay.is-hidden { display: none; }
 

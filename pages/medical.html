@@ -4,10 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>就医 — 声桥</title>
-  <meta name="description" content="就医前的准备清单、现场沟通步骤和可以直接朗读的句子。">
+  <meta name="theme-color" content="#FAF8F4">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="就医 — 声桥">
+  <meta property="og:description" content="就医场景的沟通准备与常用短语。">
+  <meta property="og:image" content="../favicon.svg">
+  <script>(function(){try{var s=JSON.parse(localStorage.getItem('hearingAid_fontSize')),l=JSON.parse(localStorage.getItem('hearingAid_lineHeight'));if([16,18,20,22,24].indexOf(s)>-1)document.documentElement.style.setProperty('--font-size-base',s+'px');if([1.4,1.6,1.8,2].indexOf(l)>-1)document.documentElement.style.setProperty('--line-height-base',String(l));}catch(e){}})();</script>
+  <meta name="description" content="就医场景的沟通准备与常用短语。">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/ui-v7.css">
 </head>
 <body>
   <a href="#main-content" class="sr-only skip-link">跳转到主要内容</a>
@@ -16,7 +23,7 @@
       <a class="site-title" href="../index.html" aria-label="声桥 首页">
         <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="8" fill="#0E5A52"/><path d="M9 20.5c0-4 3.2-6.5 7-6.5s7 2.5 7 6.5" fill="none" stroke="#FAF8F4" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="21" r="1.8" fill="#FAF8F4"/></svg>
         <span>声桥</span>
-        <span class="brand-tag">听障沟通与办事支持</span>
+        <span class="brand-tag">沟通与办事支持</span>
       </a>
       <button class="nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="打开导航菜单" type="button"><span class="nav-icon" aria-hidden="true"></span></button>
       <nav class="site-nav" id="main-nav" aria-label="主导航">
@@ -59,11 +66,11 @@
         </section>
 
         <section class="section">
-          <h2 class="section-title">可以直接点的句子</h2>
+          <h2 class="section-title">常用短语</h2>
           <p class="section-intro">点一下就会读出来，不用自己打字。</p>
           <div class="guide-phrase-grid" id="guide-phrases"></div>
           <div class="inline-actions">
-            <a class="btn btn-primary" href="phrases.html">全部短语</a>
+            <a class="btn btn-primary" href="phrases.html">全部常用话</a>
             <a class="btn btn-secondary" href="settings.html#preference-card">沟通偏好卡</a>
           </div>
         </section>
@@ -83,6 +90,7 @@
 
   <script src="../js/settings.js" defer></script>
   <script src="../js/app.js" defer></script>
+  <script src="../js/ui-v7.js" defer></script>
   <script src="../js/phrases.js" defer></script>
   <script src="../js/guides.js" defer></script>
   <script>if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){renderGuide('medical')});else renderGuide('medical');</script>

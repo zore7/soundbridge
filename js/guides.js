@@ -1,8 +1,8 @@
 /* Shared scenario content and renderer. General preparation guidance, not official instructions. */
 var GUIDE_CONTENT = {
   medical: {
-    title: '就医指南', subtitle: '出门前把要问的想好，看病时把医生的话问清楚。',
-    note: '这一页只帮你准备怎么沟通，不能代替看医生。情况紧急请马上打 120；具体流程以医院为准。',
+    title: '就医指南', subtitle: '就诊前的准备与现场沟通。',
+    note: '本页为沟通准备参考，不代替医疗建议。如遇紧急情况，请拨打 120；具体流程以医院为准。',
     category: 'medical',
     prepare: ['带好身份证、医保卡和预约信息', '把正在吃的药和过敏的药记下来', '想好症状从什么时候开始、有什么变化', '需要的话，请一位家人或朋友陪着'],
     steps: [
@@ -13,8 +13,8 @@ var GUIDE_CONTENT = {
     ]
   },
   government: {
-    title: '政务指南', subtitle: '先查清楚带什么、去哪里办，办完记下窗口和编号。',
-    note: '这一页只帮你提前准备。要带什么、收多少钱、多久办完，以当地部门的最新通知为准。',
+    title: '政务指南', subtitle: '材料、窗口与办理记录。',
+    note: '本页为沟通准备参考。材料、费用与办理时限以当地部门最新通知为准。',
     category: 'gov',
     prepare: ['先确认这件事叫什么、去哪个部门办、能不能网上办', '按官方清单把证件、照片和材料备齐', '记下预约号或受理编号', '需要帮忙时，提前问能不能用文字或手语沟通'],
     steps: [
@@ -25,8 +25,8 @@ var GUIDE_CONTENT = {
     ]
   },
   employment: {
-    title: '就业指南', subtitle: '面试和上班前，先说清楚怎么沟通最方便，重要的事都留成文字。',
-    note: '这一页只帮你提前准备。招聘要求和劳动权益，以公司、当地人社部门或专业机构的答复为准。',
+    title: '就业指南', subtitle: '求职、面试与工作沟通。',
+    note: '本页为沟通准备参考。招聘要求与劳动权益以用人单位及主管部门答复为准。',
     category: 'work',
     prepare: ['准备一份文字版简历和能证明能力的材料', '想清楚哪种沟通方式对自己最方便', '面试前确认时间、地点、形式和联系人', '把重要任务、截止时间和工作反馈记下来'],
     steps: [
@@ -37,8 +37,8 @@ var GUIDE_CONTENT = {
     ]
   },
   education: {
-    title: '学习指南', subtitle: '上课前说清楚需要什么，课上少漏掉内容。',
-    note: '这一页只帮你提前准备。课程安排、考试便利和支持服务，以学校和教育局的答复为准。',
+    title: '学习指南', subtitle: '课堂支持与学习沟通。',
+    note: '本页为沟通准备参考。课程安排与支持服务以学校答复为准。',
     phrases: ['请提前把课件或讲义发给我。', '视频课能配字幕吗？', '请把作业要求和交的日期写下来。', '小组讨论时，请把重要的内容用文字发一下。', '这段我没看清，能再放一遍吗？', '考试会提供文字说明吗？'],
     prepare: ['提前跟老师或学校说明自己需要什么', '问清楚课程有没有字幕、讲义或录播', '约定好作业通知和课堂提问用文字发', '重要的安排留成文字，再确认一遍'],
     steps: [
@@ -123,10 +123,10 @@ function renderTripRecord(key) {
   var section = document.createElement('section');
   section.className = 'section';
   section.id = 'trip-record';
-  section.innerHTML = '<h2 class="section-title">本趟要记的</h2>' +
-    '<p class="section-intro">窗口号、办理编号、还缺什么、下一步做什么。填完只存在这台手机上，复制出来可以直接发给别人。</p>' +
+  section.innerHTML = '<h2 class="section-title">本趟记录</h2>' +
+    '<p class="section-intro">记录保存在本机，可复制发送。</p>' +
     '<div class="trip-grid" id="trip-grid"></div>' +
-    '<div class="inline-actions no-print"><button class="btn btn-secondary" id="trip-copy" type="button">复制这四项</button>' +
+    '<div class="inline-actions no-print"><button class="btn btn-secondary" id="trip-copy" type="button">复制记录</button>' +
     '<button class="btn btn-ghost" id="trip-clear" type="button">清空</button></div>';
   root.insertBefore(section, phrasesSection.closest('.section'));
 
@@ -141,6 +141,8 @@ function renderTripRecord(key) {
     input.type = 'text';
     input.id = 'trip-' + field[0];
     input.setAttribute('data-trip', field[0]);
+    input.name = 'trip-' + field[0];
+    input.autocomplete = 'off';
     input.placeholder = field[2];
     input.value = saved[field[0]] || '';
     input.addEventListener('input', function () {
@@ -159,7 +161,7 @@ function renderTripRecord(key) {
       var value = (data[field[0]] || '').trim();
       return value ? field[1] + '：' + value : '';
     }).filter(Boolean);
-    if (!lines.length) { showBanner('还没有填写内容', 'info'); return; }
+    if (!lines.length) { showBanner('暂无记录内容。', 'info'); return; }
     copyText(lines.join('\n'));
   });
   document.getElementById('trip-clear').addEventListener('click', function () {
@@ -168,7 +170,7 @@ function renderTripRecord(key) {
       var input = document.getElementById('trip-' + field[0]);
       if (input) input.value = '';
     });
-    showBanner('本趟记录已清空', 'success');
+    showBanner('记录已清空。', 'success');
   });
 }
 
@@ -196,8 +198,8 @@ function renderGuide(key) {
   phrases.forEach(function(text){
     var canSpeak=typeof sbTtsSupported==='function'&&sbTtsSupported();
     var btn=document.createElement('button');btn.type='button';btn.className='guide-phrase';btn.textContent=text;
-    btn.title=canSpeak?'点击朗读这句话':'这个浏览器不能朗读';
-    btn.setAttribute('aria-label',(canSpeak?'朗读：':'这句话是：')+text);
+    btn.setAttribute('data-tooltip', canSpeak ? '朗读' : '当前浏览器不支持朗读');
+    btn.setAttribute('aria-label',(canSpeak?'朗读：':'')+text);
     btn.addEventListener('click',function(){
       var result=typeof sbSpeakText==='function'?sbSpeakText(text,true):'unsupported';
       if(result!=='spoken'&&typeof sbTtsFeedback==='function')sbTtsFeedback(result);
