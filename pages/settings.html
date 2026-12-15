@@ -12,6 +12,8 @@
   <script>(function(){try{var s=JSON.parse(localStorage.getItem('hearingAid_fontSize')),l=JSON.parse(localStorage.getItem('hearingAid_lineHeight'));if([16,18,20,22,24].indexOf(s)>-1)document.documentElement.style.setProperty('--font-size-base',s+'px');if([1.4,1.6,1.8,2].indexOf(l)>-1)document.documentElement.style.setProperty('--line-height-base',String(l));}catch(e){}})();</script>
   <meta name="description" content="字号、行距与沟通偏好卡。记录仅保存在本机；语音识别和朗读由浏览器提供，部分浏览器会联网处理。">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta name="theme-color" content="#FAF8F4">
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/ui-v7.css">
@@ -142,21 +144,33 @@
     function updateLineUI(){var current=Number(getSetting('lineHeight',1.6));document.querySelectorAll('input[name="lineHeight"]').forEach(function(r){r.checked=Number(r.value)===current;});}
     function selectedPrefs(){return Array.prototype.map.call(document.querySelectorAll('input[name="commPrefs"]:checked'),function(cb){return cb.value;});}
     function saveCommPrefsUI(){setCommunicationPrefs(selectedPrefs());renderPreferenceCard();}
-    function updateCommPrefsUI(){var prefs=getSetting('communicationPrefs',[]);document.querySelectorAll('input[name="commPrefs"]').forEach(function(cb){cb.checked=prefs.indexOf(cb.value)>-1;});renderPreferenceCard();}
+    function updateCommPrefsUI(){var prefs=getSetting('communicationPrefs',[]);if(!Array.isArray(prefs))prefs=[];prefs=prefs.filter(function(p){return typeof p==='string'&&PREF_LABELS[p];});document.querySelectorAll('input[name="commPrefs"]').forEach(function(cb){cb.checked=prefs.indexOf(cb.value)>-1;});renderPreferenceCard();}
     function preferenceText(){var prefs=selectedPrefs();return '您好，我听不见声音。为便于沟通，请您：\n'+(prefs.length?prefs.map(function(p){return '• '+PREF_LABELS[p];}).join('\n'):'• 请用文字与我沟通')+'\n谢谢您的配合。';}
-    function renderPreferenceCard(){var list=document.getElementById('preference-list');if(!list)return;var prefs=selectedPrefs();list.textContent='';(prefs.length?prefs:['text']).forEach(function(p){var li=document.createElement('li');li.textContent=PREF_LABELS[p];list.appendChild(li);});}
+    function renderPreferenceCard(){var list=document.getElementById('preference-list');if(!list)return;var prefs=selectedPrefs().filter(function(p){return PREF_LABELS[p];});list.textContent='';(prefs.length?prefs:['text']).forEach(function(p){var li=document.createElement('li');li.textContent=PREF_LABELS[p];list.appendChild(li);});}
     function handleClearData(){
       var content=document.createElement('div');content.id='clear-data-dialog-content';content.hidden=true;
       content.innerHTML='<h2 id="clear-data-dialog-content-title" class="dialog-title">确认删除</h2><div class="dialog-body"><p>确定删除全部本地设置、自定义短语与收藏吗？<strong>此操作无法撤销。</strong></p><p class="dialog-note">不影响其他网站。</p></div><div class="dialog-actions"><button class="btn btn-secondary" id="cancel-clear" type="button">取消</button><button class="btn btn-danger" id="confirm-clear-btn" type="button">确认删除</button></div>';
-      document.body.appendChild(content);openDialog(content.id);content.remove();
+      document.body.appendChild(content);var opened=openDialog(content.id);content.remove();
+      if(!opened)return;
       document.getElementById('cancel-clear').addEventListener('click',function(){closeDialog(true);});
       document.getElementById('confirm-clear-btn').addEventListener('click',function(){if(clearAllData()){closeDialog(false);showBanner('已删除。','success');setTimeout(function(){location.reload();},700);}else{showBanner('删除失败，请重试。','error');}});
     }
     function handleClearRecords(){
-      var keys=['hearingAid_caption_log','hearingAid_recent_phrases'];
-      for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&(k.indexOf('hearingAid_checklist_')===0||k.indexOf('hearingAid_trip_')===0))keys.push(k);}
-      keys.forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});
-      showBanner('记录已清除。','success');
+      var doClear=function(){
+        var keys=['hearingAid_caption_log','hearingAid_recent_phrases'];
+        try{
+          for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&(k.indexOf('hearingAid_checklist_')===0||k.indexOf('hearingAid_trip_')===0))keys.push(k);}
+        }catch(e){}
+        keys.forEach(function(k){try{localStorage.removeItem(k);}catch(e){}});
+        showBanner('记录已清除。','success');
+      };
+      if(typeof openDialog!=='function'){doClear();return;}
+      var content=document.createElement('div');content.id='clear-records-dialog-content';content.hidden=true;
+      content.innerHTML='<h2 id="clear-records-dialog-content-title" class="dialog-title">清除记录</h2><div class="dialog-body"><p>字幕记录、最近记录、清单勾选与本趟记录将被删除，无法恢复。字号、偏好、收藏与自定义短语保留。</p></div><div class="dialog-actions"><button class="btn btn-secondary" id="cancel-clear-records" type="button">取消</button><button class="btn btn-danger" id="confirm-clear-records" type="button">清除</button></div>';
+      document.body.appendChild(content);var opened=openDialog(content.id);content.remove();
+      if(!opened)return;
+      document.getElementById('cancel-clear-records').addEventListener('click',function(){closeDialog(true);});
+      document.getElementById('confirm-clear-records').addEventListener('click',function(){closeDialog(false);doClear();});
     }
     function initSettingsPage(){updateFontUI();updateLineUI();updateCommPrefsUI();document.getElementById('copy-card').addEventListener('click',function(){copyText(preferenceText());});}
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initSettingsPage);else initSettingsPage();

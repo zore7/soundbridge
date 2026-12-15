@@ -12,6 +12,8 @@
   <script>(function(){try{var s=JSON.parse(localStorage.getItem('hearingAid_fontSize')),l=JSON.parse(localStorage.getItem('hearingAid_lineHeight'));if([16,18,20,22,24].indexOf(s)>-1)document.documentElement.style.setProperty('--font-size-base',s+'px');if([1.4,1.6,1.8,2].indexOf(l)>-1)document.documentElement.style.setProperty('--line-height-base',String(l));}catch(e){}})();</script>
   <meta name="description" content="分类常用话，点选即可朗读。">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta name="theme-color" content="#FAF8F4">
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/phrases.css">
@@ -59,7 +61,7 @@
 
       <div class="pb-chips" id="chips" role="group" aria-label="短语分类"></div>
 
-      <div class="pb-note-stack" id="note-stack" aria-live="polite"></div>
+      <div class="pb-note-stack" id="note-stack"></div>
 
       <button class="pb-add" id="btn-add-custom" type="button">＋ 添加短语</button>
     </div>

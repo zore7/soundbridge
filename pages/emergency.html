@@ -12,6 +12,8 @@
   <script>(function(){try{var s=JSON.parse(localStorage.getItem('hearingAid_fontSize')),l=JSON.parse(localStorage.getItem('hearingAid_lineHeight'));if([16,18,20,22,24].indexOf(s)>-1)document.documentElement.style.setProperty('--font-size-base',s+'px');if([1.4,1.6,1.8,2].indexOf(l)>-1)document.documentElement.style.setProperty('--line-height-base',String(l));}catch(e){}})();</script>
   <meta name="description" content="紧急求助短语，可朗读或大屏显示。">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta name="theme-color" content="#FAF8F4">
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/phrases.css">
@@ -56,7 +58,13 @@
         如遇生命危险，请立即拨打 120 或 110。
       </div>
 
-      <div class="pb-note-stack" id="emergency-list"></div>
+      <div class="inline-actions">
+        <a class="btn btn-danger btn-lg" href="tel:120">拨打 120 急救</a>
+        <a class="btn btn-primary btn-lg" href="tel:110">拨打 110 报警</a>
+      </div>
+      <p class="section-intro">点击按钮即可拨号。紧急联系人等个人信息，可在<a href="phrases.html">常用话</a>中保存为自定义短语。</p>
+
+      <div class="pb-note-stack" id="emergency-list" aria-label="紧急求助句子"></div>
 
       <section class="section">
         <h2 class="section-title">无法通话时</h2>

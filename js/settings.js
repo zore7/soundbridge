@@ -6,7 +6,19 @@ const LINE_HEIGHTS = [1.4, 1.6, 1.8, 2.0];
 function getSetting(key, defaultValue) {
   try {
     const raw = localStorage.getItem(SETTINGS_PREFIX + key);
-    return raw === null ? defaultValue : JSON.parse(raw);
+    if (raw === null) return defaultValue;
+    const value = JSON.parse(raw);
+    /* Reject values whose type does not match the default: corrupt or
+       hand-edited storage must not break page init downstream. */
+    if (Array.isArray(defaultValue)) {
+      return Array.isArray(value)
+        ? value.filter(function (item) { return typeof item === "string"; })
+        : defaultValue;
+    }
+    if (typeof defaultValue === "number") {
+      return typeof value === "number" && isFinite(value) ? value : defaultValue;
+    }
+    return value === null || value === undefined ? defaultValue : value;
   } catch (e) {
     return defaultValue;
   }
@@ -40,7 +52,7 @@ function setLineHeight(height) {
 
 function setCommunicationPrefs(prefs) {
   if (!Array.isArray(prefs)) return false;
-  return setSetting("communicationPrefs", prefs);
+  return setSetting("communicationPrefs", prefs.filter(function (p) { return typeof p === "string"; }));
 }
 
 /* Confirmation belongs to the UI layer; do not trigger a second native confirm. */

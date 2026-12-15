@@ -647,6 +647,9 @@ legend { padding: 0; }
   transition: border-color var(--transition-base);
 }
 .guide-phrase:hover { border-color: var(--accent); }
+.guide-phrase-item { display: flex; gap: var(--space-sm); align-items: stretch; }
+.guide-phrase-item .guide-phrase { flex: 1 1 auto; min-width: 0; }
+.guide-phrase-copy { flex: 0 0 auto; }
 
 /* ---------- Quick font strip ---------- */
 .quick-settings {

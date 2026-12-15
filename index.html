@@ -13,6 +13,7 @@
   <meta name="description" content="语音转文字、文字朗读与办事指南。无需注册，记录仅保存在本机；语音识别和朗读由浏览器提供，部分浏览器会联网处理。">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#FAF8F4">
   <link rel="stylesheet" href="css/variables.css">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/ui-v7.css">
@@ -124,22 +125,3 @@
   <script src="js/settings.js" defer></script>
   <script src="js/app.js" defer></script>
   <script src="js/ui-v7.js" defer></script>
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', function () {
-        navigator.serviceWorker.register('sw.js').then(function (reg) {
-          reg.addEventListener('updatefound', function () {
-            var worker = reg.installing;
-            if (!worker) return;
-            worker.addEventListener('statechange', function () {
-              if (worker.state === 'installed' && navigator.serviceWorker.controller && typeof showBanner === 'function') {
-                showBanner('有新版本，请刷新页面。', 'info', 6000);
-              }
-            });
-          });
-        }).catch(function () {});
-      });
-    }
-  </script>
-</body>
-</html>

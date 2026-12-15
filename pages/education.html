@@ -12,6 +12,8 @@
   <script>(function(){try{var s=JSON.parse(localStorage.getItem('hearingAid_fontSize')),l=JSON.parse(localStorage.getItem('hearingAid_lineHeight'));if([16,18,20,22,24].indexOf(s)>-1)document.documentElement.style.setProperty('--font-size-base',s+'px');if([1.4,1.6,1.8,2].indexOf(l)>-1)document.documentElement.style.setProperty('--line-height-base',String(l));}catch(e){}})();</script>
   <meta name="description" content="学习场景的沟通准备与常用短语。">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta name="theme-color" content="#FAF8F4">
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/ui-v7.css">
@@ -45,30 +47,65 @@
         <nav class="breadcrumbs" aria-label="面包屑">
           <a href="../index.html">首页</a><span aria-hidden="true">/</span><a href="tasks.html">办事</a><span aria-hidden="true">/</span><span aria-current="page">学习</span>
         </nav>
-        <h1 class="page-title" id="guide-title">学习</h1>
-        <p class="page-subtitle" id="guide-subtitle"></p>
+        <h1 class="page-title" id="guide-title">学习指南</h1>
+        <p class="page-subtitle" id="guide-subtitle">课堂支持与学习沟通。</p>
       </div>
 
       <div data-guide-content>
         <div class="disclaimer-banner">
           <strong>请注意</strong>
-          <span id="guide-note"></span>
+          <span id="guide-note">本页为沟通准备参考。课程安排与支持服务以学校答复为准。</span>
         </div>
 
         <section class="section">
           <h2 class="section-title">课前准备</h2>
-          <ul class="check-list" id="guide-prepare"></ul>
+          <ul class="check-list" id="guide-prepare">
+            <li>提前跟老师或学校说明自己需要什么</li>
+            <li>问清楚课程有没有字幕、讲义或录播</li>
+            <li>约定好作业通知和课堂提问用文字发</li>
+            <li>重要的安排留成文字，再确认一遍</li>
+          </ul>
         </section>
 
         <section class="section">
           <h2 class="section-title">沟通步骤</h2>
-          <ol class="step-list" id="guide-steps"></ol>
+          <ol class="step-list" id="guide-steps">
+            <li class="step-item"><span class="step-number" aria-hidden="true">01</span><div class="step-content"><h3>上课前说清楚</h3><p>告诉老师自己需要字幕、讲义，或者要看着老师说话。</p></div></li>
+            <li class="step-item"><span class="step-number" aria-hidden="true">02</span><div class="step-content"><h3>上课时坐得看清一点</h3><p>坐在能看清老师和课件的地方，请同学或老师把重点用文字发一下。</p></div></li>
+            <li class="step-item"><span class="step-number" aria-hidden="true">03</span><div class="step-content"><h3>下课后再确认一遍</h3><p>用文字确认作业、考试和交的日期，不要只听口头通知。</p></div></li>
+            <li class="step-item"><span class="step-number" aria-hidden="true">04</span><div class="step-content"><h3>说说哪些管用</h3><p>告诉学校哪些方式有用、哪些还没解决，一起定一个能长期用的办法。</p></div></li>
+          </ol>
         </section>
 
         <section class="section">
           <h2 class="section-title">常用短语</h2>
-          <p class="section-intro">点一下就会读出来，也可以复制后发给老师或同学。</p>
-          <div class="guide-phrase-grid" id="guide-phrases"></div>
+          <p class="section-intro">点选即可朗读，也可以复制发送。</p>
+          <div class="guide-phrase-grid" id="guide-phrases">
+            <div class="guide-phrase-item">
+              <button class="guide-phrase" type="button" data-guide-phrase>请提前把课件或讲义发给我。</button>
+              <button class="btn btn-secondary guide-phrase-copy" type="button" data-copy-phrase aria-label="复制：请提前把课件或讲义发给我。">复制</button>
+            </div>
+            <div class="guide-phrase-item">
+              <button class="guide-phrase" type="button" data-guide-phrase>视频课能配字幕吗？</button>
+              <button class="btn btn-secondary guide-phrase-copy" type="button" data-copy-phrase aria-label="复制：视频课能配字幕吗？">复制</button>
+            </div>
+            <div class="guide-phrase-item">
+              <button class="guide-phrase" type="button" data-guide-phrase>请把作业要求和交的日期写下来。</button>
+              <button class="btn btn-secondary guide-phrase-copy" type="button" data-copy-phrase aria-label="复制：请把作业要求和交的日期写下来。">复制</button>
+            </div>
+            <div class="guide-phrase-item">
+              <button class="guide-phrase" type="button" data-guide-phrase>小组讨论时，请把重要的内容用文字发一下。</button>
+              <button class="btn btn-secondary guide-phrase-copy" type="button" data-copy-phrase aria-label="复制：小组讨论时，请把重要的内容用文字发一下。">复制</button>
+            </div>
+            <div class="guide-phrase-item">
+              <button class="guide-phrase" type="button" data-guide-phrase>这段我没看清，能再放一遍吗？</button>
+              <button class="btn btn-secondary guide-phrase-copy" type="button" data-copy-phrase aria-label="复制：这段我没看清，能再放一遍吗？">复制</button>
+            </div>
+            <div class="guide-phrase-item">
+              <button class="guide-phrase" type="button" data-guide-phrase>考试会提供文字说明吗？</button>
+              <button class="btn btn-secondary guide-phrase-copy" type="button" data-copy-phrase aria-label="复制：考试会提供文字说明吗？">复制</button>
+            </div>
+          </div>
           <div class="inline-actions">
             <a class="btn btn-primary" href="phrases.html">全部常用话</a>
             <a class="btn btn-secondary" href="settings.html#preference-card">沟通偏好卡</a>
@@ -91,7 +128,6 @@
   <script src="../js/settings.js" defer></script>
   <script src="../js/app.js" defer></script>
   <script src="../js/ui-v7.js" defer></script>
-  <script src="../js/phrases.js" defer></script>
   <script src="../js/guides.js" defer></script>
   <script>if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){renderGuide('education')});else renderGuide('education');</script>
 </body>

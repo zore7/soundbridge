@@ -7,6 +7,7 @@
   <meta name="description" content="声桥：沟通与办事支持。">
   <meta name="theme-color" content="#FAF8F4">
   <script>(function(){try{var s=JSON.parse(localStorage.getItem('hearingAid_fontSize')),l=JSON.parse(localStorage.getItem('hearingAid_lineHeight'));if([16,18,20,22,24].indexOf(s)>-1)document.documentElement.style.setProperty('--font-size-base',s+'px');if([1.4,1.6,1.8,2].indexOf(l)>-1)document.documentElement.style.setProperty('--line-height-base',String(l));}catch(e){}})();</script>
+  <link rel="manifest" id="manifest-link" href="manifest.webmanifest">
   <style>
     * { box-sizing: border-box; }
     html { font-size: var(--font-size-base,18px); scrollbar-gutter: stable both-edges; }
@@ -49,10 +50,46 @@
     <h1>这一页不在了</h1>
     <p>链接可能已变更。</p>
     <div>
-      <a class="btn" href="/soundbridge/">回首页</a>
-      <a class="btn btn-plain" href="/soundbridge/pages/video-call.html">快速沟通</a>
-      <a class="btn btn-plain" href="/soundbridge/pages/tasks.html">办事指南</a>
+      <a class="btn" id="link-home" href="index.html">回首页</a>
+      <a class="btn btn-plain" id="link-communicate" href="pages/video-call.html">快速沟通</a>
+      <a class="btn btn-plain" id="link-tasks" href="pages/tasks.html">办事指南</a>
     </div>
   </main>
+  <script>
+    /* This page is served for any missing path, so relative links alone
+       cannot find the site root. Derive it from the known structure:
+       pages live at the root or one level down in pages/. Trade-off: a
+       missing deep path outside pages/ on a root deployment is ambiguous
+       with a sub-path deployment, and we assume the directory above the
+       missing segment is the root (correct for /<site>/missing and for
+       local preview). No deployment path is hard-coded. */
+    (function () {
+      var path = window.location.pathname;
+      var known = ['index.html', '404.html', 'pages/communicate.html', 'pages/tasks.html',
+        'pages/support.html', 'pages/for-others.html', 'pages/settings.html',
+        'pages/medical.html', 'pages/government.html', 'pages/employment.html',
+        'pages/education.html', 'pages/video-call.html', 'pages/phrases.html',
+        'pages/emergency.html', 'pages/expressions.html', 'pages/scenarios.html',
+        'pages/policy.html', 'pages/preference-card.html'];
+      var base = null;
+      for (var i = 0; i < known.length; i++) {
+        if (path.slice(-(known[i].length + 1)) === '/' + known[i]) { base = path.slice(0, -known[i].length); break; }
+        if (path === known[i]) { base = ''; break; }
+      }
+      if (base === null) {
+        var segments = path.replace(/\/+$/, '').split('/');
+        if (segments[segments.length - 2] === 'pages') {
+          base = segments.slice(0, -2).join('/') + '/';
+        } else {
+          var slash = path.replace(/\/+$/, '').lastIndexOf('/');
+          base = slash > -1 ? path.replace(/\/+$/, '').slice(0, slash + 1) : '';
+        }
+      }
+      document.getElementById('link-home').href = base + 'index.html';
+      document.getElementById('link-communicate').href = base + 'pages/video-call.html';
+      document.getElementById('link-tasks').href = base + 'pages/tasks.html';
+      document.getElementById('manifest-link').href = base + 'manifest.webmanifest';
+    })();
+  </script>
 </body>
 </html>

@@ -12,6 +12,8 @@
   <script>(function(){try{var s=JSON.parse(localStorage.getItem('hearingAid_fontSize')),l=JSON.parse(localStorage.getItem('hearingAid_lineHeight'));if([16,18,20,22,24].indexOf(s)>-1)document.documentElement.style.setProperty('--font-size-base',s+'px');if([1.4,1.6,1.8,2].indexOf(l)>-1)document.documentElement.style.setProperty('--line-height-base',String(l));}catch(e){}})();</script>
   <meta name="description" content="政务场景的沟通准备与常用短语。">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="../manifest.webmanifest">
+  <meta name="theme-color" content="#FAF8F4">
   <link rel="stylesheet" href="../css/variables.css">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/ui-v7.css">
@@ -45,30 +47,65 @@
         <nav class="breadcrumbs" aria-label="面包屑">
           <a href="../index.html">首页</a><span aria-hidden="true">/</span><a href="tasks.html">办事</a><span aria-hidden="true">/</span><span aria-current="page">政务</span>
         </nav>
-        <h1 class="page-title" id="guide-title">政务</h1>
-        <p class="page-subtitle" id="guide-subtitle"></p>
+        <h1 class="page-title" id="guide-title">政务指南</h1>
+        <p class="page-subtitle" id="guide-subtitle">材料、窗口与办理记录。</p>
       </div>
 
       <div data-guide-content>
         <div class="disclaimer-banner">
           <strong>请注意</strong>
-          <span id="guide-note"></span>
+          <span id="guide-note">本页为沟通准备参考。材料、费用与办理时限以当地部门最新通知为准。</span>
         </div>
 
         <section class="section">
           <h2 class="section-title">出门前准备</h2>
-          <ul class="check-list" id="guide-prepare"></ul>
+          <ul class="check-list" id="guide-prepare">
+            <li>先确认这件事叫什么、去哪个部门办、能不能网上办</li>
+            <li>按官方清单把证件、照片和材料备齐</li>
+            <li>记下预约号或受理编号</li>
+            <li>需要帮忙时，提前问能不能用文字或手语沟通</li>
+          </ul>
         </section>
 
         <section class="section">
           <h2 class="section-title">到了窗口</h2>
-          <ol class="step-list" id="guide-steps"></ol>
+          <ol class="step-list" id="guide-steps">
+            <li class="step-item"><span class="step-number" aria-hidden="true">01</span><div class="step-content"><h3>先查官方怎么说</h3><p>到当地政府官网或政务服务平台核对要带的材料，不要只看网上的帖子。</p></div></li>
+            <li class="step-item"><span class="step-number" aria-hidden="true">02</span><div class="step-content"><h3>取号时说明情况</h3><p>把沟通偏好卡给工作人员看，约定好用文字提醒还是叫号。</p></div></li>
+            <li class="step-item"><span class="step-number" aria-hidden="true">03</span><div class="step-content"><h3>材料一样一样对</h3><p>请工作人员写清楚还缺什么、怎么补交、多久能办好、以后怎么查。</p></div></li>
+            <li class="step-item"><span class="step-number" aria-hidden="true">04</span><div class="step-content"><h3>把凭证留好</h3><p>受理单和编号收好，以后查询用官方平台或窗口。</p></div></li>
+          </ol>
         </section>
 
         <section class="section">
           <h2 class="section-title">常用短语</h2>
-          <p class="section-intro">点一下就会读出来，不用自己打字。</p>
-          <div class="guide-phrase-grid" id="guide-phrases"></div>
+          <p class="section-intro">点选即可朗读，也可以复制发送。</p>
+          <div class="guide-phrase-grid" id="guide-phrases">
+            <div class="guide-phrase-item">
+              <button class="guide-phrase" type="button" data-guide-phrase>这个表格怎么填？请帮我看看。</button>
+              <button class="btn btn-secondary guide-phrase-copy" type="button" data-copy-phrase aria-label="复制：这个表格怎么填？请帮我看看。">复制</button>
+            </div>
+            <div class="guide-phrase-item">
+              <button class="guide-phrase" type="button" data-guide-phrase>请问我的材料齐全了吗？</button>
+              <button class="btn btn-secondary guide-phrase-copy" type="button" data-copy-phrase aria-label="复制：请问我的材料齐全了吗？">复制</button>
+            </div>
+            <div class="guide-phrase-item">
+              <button class="guide-phrase" type="button" data-guide-phrase>我是听障人士，请把要说的话写下来。</button>
+              <button class="btn btn-secondary guide-phrase-copy" type="button" data-copy-phrase aria-label="复制：我是听障人士，请把要说的话写下来。">复制</button>
+            </div>
+            <div class="guide-phrase-item">
+              <button class="guide-phrase" type="button" data-guide-phrase>请给我取一个号，谢谢。</button>
+              <button class="btn btn-secondary guide-phrase-copy" type="button" data-copy-phrase aria-label="复制：请给我取一个号，谢谢。">复制</button>
+            </div>
+            <div class="guide-phrase-item">
+              <button class="guide-phrase" type="button" data-guide-phrase>请问这个业务在哪个窗口办理？</button>
+              <button class="btn btn-secondary guide-phrase-copy" type="button" data-copy-phrase aria-label="复制：请问这个业务在哪个窗口办理？">复制</button>
+            </div>
+            <div class="guide-phrase-item">
+              <button class="guide-phrase" type="button" data-guide-phrase>请告诉我下一步该做什么。</button>
+              <button class="btn btn-secondary guide-phrase-copy" type="button" data-copy-phrase aria-label="复制：请告诉我下一步该做什么。">复制</button>
+            </div>
+          </div>
           <div class="inline-actions">
             <a class="btn btn-primary" href="phrases.html">全部常用话</a>
             <a class="btn btn-secondary" href="support.html#rights">政策核实</a>
@@ -91,7 +128,6 @@
   <script src="../js/settings.js" defer></script>
   <script src="../js/app.js" defer></script>
   <script src="../js/ui-v7.js" defer></script>
-  <script src="../js/phrases.js" defer></script>
   <script src="../js/guides.js" defer></script>
   <script>if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){renderGuide('government')});else renderGuide('government');</script>
 </body>
