@@ -48,9 +48,8 @@
   border-radius: var(--radius-md);
   background: transparent;
   color: #fff;
-  font-size: 0.95rem;
+  font-size: var(--fs-secondary,.9rem);
   cursor: pointer;
-  transition: background-color var(--transition-fast), border-color var(--transition-fast);
 }
 .vc-board-btn:hover { background: rgba(255, 255, 255, 0.12); border-color: #fff; }
 
@@ -81,7 +80,7 @@
 
 .vc-board-status {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: var(--fs-secondary,.9rem);
   color: rgba(255, 255, 255, 0.75);
 }
 .vc-board-status:empty { display: none; }
