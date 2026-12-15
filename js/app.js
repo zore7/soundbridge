@@ -99,11 +99,32 @@ function sbPickVoice(voices) {
   });
   return best;
 }
+/* 朗读统一延迟 150ms 再开口：紧跟 cancel()、停语音识别后的音频焦点
+   切换、引擎冷启动，都会在 Android Chrome 上吃掉第一个字，短暂等待
+   让引擎就绪即可避免；不加任何填充字，内容不变。延迟期间只保留
+   最新一条请求，被覆盖的旧请求立即回调 onDone，避免界面卡在朗读中。 */
+var SB_SPEAK_DELAY_MS = 150;
+var sbSpeakTimer = null;
+var sbPendingDone = null;
+function sbClearPendingSpeak() {
+  if (sbSpeakTimer) { clearTimeout(sbSpeakTimer); sbSpeakTimer = null; }
+  var done = sbPendingDone;
+  sbPendingDone = null;
+  if (done) done();
+}
+/* 外部取消朗读（关朗读开关、开始收听）时用这个，连同延迟中的请求一起取消。 */
+function sbCancelSpeech() {
+  sbClearPendingSpeak();
+  sbUtterance = null;
+  if (window.speechSynthesis) window.speechSynthesis.cancel();
+}
 function sbSpeakText(text, enabled, onDone) {
   if (!text) return "empty";
   if (enabled === false) return "disabled";
   if (!sbTtsSupported()) return "unsupported";
   var synth = window.speechSynthesis;
+  /* 新请求覆盖延迟中的旧请求；旧的 onDone 先回调，界面状态不残留。 */
+  sbClearPendingSpeak();
   /* iOS Safari：紧跟 cancel() 的 speak() 会被丢弃，所以只在真的在朗读时才取消。 */
   if (synth.speaking || synth.pending) synth.cancel();
   var utterance = new SpeechSynthesisUtterance(text);
@@ -113,11 +134,26 @@ function sbSpeakText(text, enabled, onDone) {
   var voice = null;
   try { voice = sbPickVoice(synth.getVoices()); } catch (e) { voice = null; }
   if (voice) utterance.voice = voice;
-  utterance.onend = function () { if (sbUtterance === utterance) sbUtterance = null; if (onDone) onDone(); };
-  utterance.onerror = function () { if (sbUtterance === utterance) sbUtterance = null; if (onDone) onDone(); };
+  var finished = false;
+  var finish = function () {
+    if (finished) return;
+    finished = true;
+    if (sbUtterance === utterance) sbUtterance = null;
+    if (onDone) onDone();
+  };
+  utterance.onend = finish;
+  utterance.onerror = finish;
   sbUtterance = utterance;
-  try { synth.speak(utterance); }
-  catch (e) { sbUtterance = null; return "error"; }
+  sbPendingDone = finish;
+  sbSpeakTimer = setTimeout(function () {
+    sbSpeakTimer = null;
+    sbPendingDone = null;
+    try {
+      /* paused 状态下 speak 会被吞，先恢复。 */
+      if (synth.paused) synth.resume();
+      synth.speak(utterance);
+    } catch (e) { finish(); }
+  }, SB_SPEAK_DELAY_MS);
   return "spoken";
 }
 function sbTtsFeedback(status) {

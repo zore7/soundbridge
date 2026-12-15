@@ -97,7 +97,7 @@ var SpeechRec = (function () {
       return;
     }
     if (_listening) return;
-    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    if (typeof sbCancelSpeech === 'function') sbCancelSpeech(); else if (window.speechSynthesis) window.speechSynthesis.cancel();
     if (_instance) { var old = _instance; _instance = null; old.onend = null; old.onerror = null; try { old.abort(); } catch (e) {} }
     _want = true; _fatal = false; _quickEnds = 0; _gotResult = false;
     _fireState('starting', '正在启动…');
