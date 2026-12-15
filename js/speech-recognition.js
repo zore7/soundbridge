@@ -104,14 +104,27 @@ var SpeechRec = (function () {
     _newSession();
   }
 
-  function stop() {
+  /* onStopped 可选：等识别真正结束（onend，麦克风/音频焦点已释放）再回调，
+     供「停识别后立刻朗读」的入口使用，避免朗读首字被音频切换吃掉；
+     onend 迟迟不来时 500ms 超时兜底，回调只触发一次。 */
+  function stop(onStopped) {
     _want = false; _fatal = false;
     if (_restartTimer) { clearTimeout(_restartTimer); _restartTimer = null; }
     var current = _instance;
     _instance = null; _listening = false;
+    var finished = false;
+    var finish = function () {
+      if (finished) return;
+      finished = true;
+      if (typeof onStopped === 'function') onStopped();
+    };
     if (current) {
-      current.onend = null; current.onerror = null;
+      current.onerror = function () {};
+      current.onend = finish;
       try { current.abort(); } catch (e1) { try { current.stop(); } catch (e2) {} }
+      setTimeout(finish, 500);
+    } else {
+      finish();
     }
     _fireState('idle', '');
   }

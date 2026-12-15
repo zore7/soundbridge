@@ -34,9 +34,9 @@ function saveCaptionLog(list) {
 function ttsSupported() {
   return typeof sbTtsSupported === "function" && sbTtsSupported();
 }
-function speakText(text) {
+function speakText(text, delayMs) {
   if (typeof sbSpeakText !== "function") return "unsupported";
-  return sbSpeakText(text, vcState.speakerEnabled);
+  return sbSpeakText(text, vcState.speakerEnabled, null, delayMs);
 }
 
 /* ---------- Voice state: the orb and the words under it ---------- */
@@ -221,7 +221,7 @@ function startListening() {
 }
 
 /* ---------- Big-text board ---------- */
-function showBoard(text, status) {
+function showBoard(text, status, focusBoard) {
   if (!text) return;
   vcState.boardText = text;
   var board = document.getElementById('board');
@@ -229,7 +229,9 @@ function showBoard(text, status) {
   var statusEl = document.getElementById('board-status');
   if (statusEl) statusEl.textContent = status || '';
   board.hidden = false;
-  document.getElementById('board-close').focus();
+  /* 「我要说」朗读前先不抢焦点：焦点切换会收起键盘、扰动音频路由，
+     可能吃掉朗读首字；调用方在开口后再补 focus，无障碍不受影响。 */
+  if (focusBoard !== false) document.getElementById('board-close').focus();
 }
 function hideBoard() {
   var board = document.getElementById('board');
@@ -262,31 +264,49 @@ function switchTab(name, focusTab) {
 }
 
 /* ---------- Reply ---------- */
+var vcReplySeq = 0;
 function sendReply() {
   var input = document.getElementById('reply-input');
   var text = input.value.trim();
   if (!text) return;
   input.value = '';
   appendCaption(text, true, true);
-  /* 朗读和收听互斥：正在收听时先停识别，避免手机听见自己的朗读。 */
-  var stoppedListening = false;
-  if (typeof SpeechRec !== 'undefined' && SpeechRec.isActive()) {
-    SpeechRec.stop();
-    stoppedListening = true;
+  var seq = ++vcReplySeq;
+  /* 朗读和收听互斥：正在收听时先停识别，避免手机听见自己的朗读。
+     停识别是异步的：abort() 后麦克风/音频焦点释放要一段时间，
+     150ms 不够、首字会被吃掉。所以等识别真正结束（onend）再朗读，
+     开口前再多等 250ms；未收听时也等 300ms，盖住键盘收起的扰动。 */
+  var wasListening = typeof SpeechRec !== 'undefined' && SpeechRec.isActive();
+  var status;
+  if (!vcState.speakerEnabled) status = '朗读已关闭。';
+  else if (!ttsSupported()) status = '当前浏览器不支持朗读。';
+  else status = '正在朗读…';
+  showBoard(text, status, false);
+  vibrate(20);
+  var speakNow = function () {
+    if (seq !== vcReplySeq) return; /* 已有更新的一句，只播最新 */
+    var delay = wasListening ? 250 : 300;
+    var result = speakText(text, delay);
+    if (result !== 'spoken') {
+      var el = document.getElementById('board-status');
+      if (el && seq === vcReplySeq) {
+        el.textContent = result === 'disabled' ? '朗读已关闭。' : '当前浏览器不支持朗读。';
+      }
+    }
+    /* 开口后再把焦点给大屏关闭按钮，不与朗读抢音频路由。 */
+    setTimeout(function () {
+      if (seq !== vcReplySeq) return;
+      var board = document.getElementById('board');
+      if (board && !board.hidden) document.getElementById('board-close').focus();
+    }, result === 'spoken' ? delay + 50 : 0);
+  };
+  if (wasListening) {
+    SpeechRec.stop(speakNow);
     syncMicButton();
     setVoiceState('idle', '已停止聆听。');
-  }
-  var result = speakText(text);
-  var status;
-  if (result === 'spoken') {
-    status = '正在朗读…';
-  } else if (result === 'disabled') {
-    status = '朗读已关闭。';
   } else {
-    status = '当前浏览器不支持朗读。';
+    speakNow();
   }
-  showBoard(text, status);
-  vibrate(20);
 }
 
 /* ---------- Wiring ---------- */

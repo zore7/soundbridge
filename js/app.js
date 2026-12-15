@@ -118,7 +118,9 @@ function sbCancelSpeech() {
   sbUtterance = null;
   if (window.speechSynthesis) window.speechSynthesis.cancel();
 }
-function sbSpeakText(text, enabled, onDone) {
+/* delayMs 可选：个别入口（如「我要说」刚停识别）需要更长等待时传入，
+   不传则用统一的 150ms，其他入口行为不变。 */
+function sbSpeakText(text, enabled, onDone, delayMs) {
   if (!text) return "empty";
   if (enabled === false) return "disabled";
   if (!sbTtsSupported()) return "unsupported";
@@ -153,7 +155,8 @@ function sbSpeakText(text, enabled, onDone) {
       if (synth.paused) synth.resume();
       synth.speak(utterance);
     } catch (e) { finish(); }
-  }, SB_SPEAK_DELAY_MS);
+  }, (typeof delayMs === "number" && isFinite(delayMs) && delayMs >= 0)
+    ? Math.min(delayMs, 1000) : SB_SPEAK_DELAY_MS);
   return "spoken";
 }
 function sbTtsFeedback(status) {
