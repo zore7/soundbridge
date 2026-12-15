@@ -2,6 +2,7 @@
 const SETTINGS_PREFIX = "hearingAid_";
 const FONT_SIZES = [16, 18, 20, 22, 24];
 const LINE_HEIGHTS = [1.4, 1.6, 1.8, 2.0];
+const SPEECH_RATES = [0.85, 1, 1.15];
 
 function getSetting(key, defaultValue) {
   try {
@@ -50,6 +51,12 @@ function setLineHeight(height) {
   return true;
 }
 
+function setSpeechRate(rate) {
+  const numRate = Number(rate);
+  if (!SPEECH_RATES.includes(numRate)) return false;
+  return setSetting("speechRate", numRate);
+}
+
 function setCommunicationPrefs(prefs) {
   if (!Array.isArray(prefs)) return false;
   return setSetting("communicationPrefs", prefs.filter(function (p) { return typeof p === "string"; }));
@@ -74,9 +81,11 @@ function clearAllData() {
 function getSettings() {
   const savedSize = Number(getSetting("fontSize", 18));
   const savedLineHeight = Number(getSetting("lineHeight", 1.6));
+  const savedSpeechRate = Number(getSetting("speechRate", 1));
   return {
     fontSize: FONT_SIZES.includes(savedSize) ? savedSize : 18,
     lineHeight: LINE_HEIGHTS.includes(savedLineHeight) ? savedLineHeight : 1.6,
+    speechRate: SPEECH_RATES.includes(savedSpeechRate) ? savedSpeechRate : 1,
     communicationPrefs: getSetting("communicationPrefs", [])
   };
 }
